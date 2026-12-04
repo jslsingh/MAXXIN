@@ -223,10 +223,10 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 .adbody.adin{animation:adIn .22s ease both}
 @keyframes adIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .adfoot{position:sticky;bottom:0;padding:14px 0 0;background:linear-gradient(transparent,var(--bg) 28%)}
-.xxfloat{position:sticky;bottom:0;display:flex;justify-content:flex-end;pointer-events:none;padding:18px 0 4px;background:linear-gradient(transparent,var(--bg) 40%)}
-.xxfloat button{pointer-events:auto;display:flex;align-items:center;gap:10px;height:56px;padding:0 22px 0 16px;border:none;border-radius:56px;background:var(--inv);color:var(--invfg);font:800 14px var(--font);letter-spacing:.3px;box-shadow:0 12px 28px rgba(0,0,0,.28);transition:transform .12s}
+.xxfloat{position:sticky;bottom:0;display:flex;justify-content:center;pointer-events:none;padding:18px 0 4px;background:linear-gradient(transparent,var(--bg) 40%)}
+.xxfloat button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:66px;padding:0 24px;border:none;border-radius:56px;background:var(--inv);color:var(--invfg);font:800 14px var(--font);letter-spacing:.3px;box-shadow:0 12px 28px rgba(0,0,0,.28);transition:transform .12s}
 .xxfloat button:active{transform:scale(.96)}
-.xxfloat .xxlogo{flex-shrink:0}
+.xxfloat .xxlogo{flex-shrink:0;width:32px;height:32px}.xxfloat button span{font-size:16px}
 #tabs .plus span{width:48px;height:48px;border-radius:48px;background:var(--inv);color:var(--invfg);display:flex;align-items:center;justify-content:center;margin-top:-2px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .tog{width:48px;height:28px;border-radius:28px;border:none;background:#CFCFCF;position:relative;padding:0;flex-shrink:0;transition:background .2s}
 .tog i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:22px;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -563,7 +563,7 @@ article .pkind{margin-right:30px}
 .wheelbox::before{content:"";position:absolute;left:10px;right:10px;top:40px;height:40px;border-radius:12px;background:var(--bg);pointer-events:none}
 .wheel{position:relative;height:120px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wheel::-webkit-scrollbar{display:none}.wpad{height:40px}
-.wi{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;font-size:20px;font-weight:800;color:var(--muted)}
+.wi{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:20px;font-weight:800;color:var(--muted)}
 .wi.on{color:var(--ink)}.wi small{font-size:12px;font-weight:600;margin-left:6px;color:var(--muted)}
 .check.log{border-style:dashed}.check.over{border-color:#FF5A4E;color:#FF5A4E}
 .winic{width:48px;height:48px;border-radius:16px;background:var(--red);color:var(--onacc);display:flex;align-items:center;justify-content:center;flex-shrink:0}.winic .li{color:var(--onacc)}
@@ -1402,7 +1402,7 @@ function libSheet(){ const have = new Set(S.habits.map(h=>h.name));
     <div class="ltabs">${tabs.map(k=>`<button class="pill ${libTab===k?'on':''}" data-act="libTab" data-arg="${k}">${k==='packs'?'max packs':LIBN[k].replace(/^\S+ /,'')}</button>`).join('')}</div>
     <div class="muted" style="font-size:12px;margin-top:10px">pick a starting point. make it yours.</div>
     <div id="libbody" style="margin-top:4px">${body}</div>
-    <div class="xxfloat"><button data-act="customHabit" aria-label="custom habit">${XXLOGO}<span>custom</span></button></div>` }
+    <div class="xxfloat"><button data-act="customHabit" aria-label="custom habit">${XXLOGO}<span>custom habit</span></button></div>` }
 function hSheet(h){ const k = iso(0), last7 = Array.from({length:7},(_,i)=>iso(i-6));
   return `<div style="display:flex;align-items:center;gap:10px"><span style="width:30px">${hIcon(h.name)}</span><div class="big" style="font-size:28px;flex:1">${esc(h.name)}</div></div>
     <div style="display:flex;justify-content:center;margin:16px 0 6px;position:relative">${ring(h.count/h.goal,200,14)}<div class="hring"><button data-act="hStep" data-arg="${h.id}|-1" aria-label="minus one">−</button><div><b>${N(h.count)}</b><span>/${N(h.goal)} ${esc(h.unit)}</span></div><button data-act="hStep" data-arg="${h.id}|1" aria-label="plus one">+</button></div></div>
@@ -1546,14 +1546,20 @@ function adBody(){ const e = window.__ad;
       <div class="muted" style="font-size:12px;margin-top:14px">one-off items land on your day's timeline.</div>` }
 function addSheet(name){ const e = window.__ad, tpls = ['Drink water','Walk','Read','Workout','Meditate','Take meds','Less social apps','Journal'].filter(n=>!isTeen() || !/meds/i.test(n));
   return `<div class="big" style="font-size:32px">add<span class="dot">.</span></div>
-  <div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${tpls.map(n=>`<button class="pill" data-act="adTpl" data-arg="${n}" style="flex-shrink:0">${hIcon(n)}<span style="margin-left:6px">${n.toLowerCase()}</span></button>`).join('')}<button class="pill" data-act="lib" style="flex-shrink:0">more…</button></div>
+  <div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${tpls.map(n=>`<button class="pill ${e.tpl===n?'on':''}" data-act="adTpl" data-arg="${n}" style="flex-shrink:0">${hIcon(n)}<span style="margin-left:6px">${n.toLowerCase()}</span></button>`).join('')}<button class="pill" data-act="lib" style="flex-shrink:0">more…</button></div>
   <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
     <input id="ad-n" class="field" maxlength="40" placeholder="what? e.g. stretch, call mom, submit report" value="${esc(name||'')}">
-    <div class="seg2">${[['daily','every day'],['once','just once']].map(([k,l])=>`<button class="${e.mode===k?'on':''}" data-act="adMode" data-arg="${k}">${l}</button>`).join('')}</div>
+    <div class="seg2" id="ad-modeseg">${[['daily','every day'],['once','just once']].map(([k,l])=>`<button class="${e.mode===k?'on':''}" data-act="adMode" data-arg="${k}">${l}</button>`).join('')}</div>
     <div id="ad-body" class="adbody adin">${adBody()}</div>
   </div>
   <div class="adfoot"><button class="btn" data-act="adSave" style="height:54px;width:100%">add</button></div>` }
-function adRefresh(){ const b = document.getElementById('ad-body'); if (!b) return; const n = $('#ad-n') ? $('#ad-n').value : ''; b.classList.remove('adin'); b.innerHTML = adBody(); void b.offsetWidth; b.classList.add('adin'); }
+function adRefresh(keep){ const b = document.getElementById('ad-body'); if (!b) return; const e = window.__ad;
+  document.querySelectorAll('#sheet [data-act=adTpl]').forEach(x=>x.classList.toggle('on', x.dataset.arg===e.tpl));
+  document.querySelectorAll('#ad-modeseg button').forEach(x=>x.classList.toggle('on', x.dataset.arg===e.mode));
+  const old = (keep||[]).map(id=>{ const w = document.getElementById(id); return w && w.closest('.wheelbox') }).filter(Boolean);
+  b.classList.remove('adin'); b.innerHTML = adBody();
+  old.forEach(ob=>{ const id = ob.querySelector('.wheel').id, nw = document.getElementById(id); if (nw && nw.closest('.wheelbox')) nw.closest('.wheelbox').replaceWith(ob) });
+  if (!keep || !keep.length) { void b.offsetWidth; b.classList.add('adin') } }
 function roleSheet(){ const rs = ROLES.filter(([k])=>roleOk(k, OB.age));
   return `<div class="big" style="font-size:30px">what fills your day<span class="dot">.</span></div><div class="muted" style="font-size:13px;margin-top:4px">pick up to 3.</div>
   <div class="chips" style="margin-top:12px">${rs.map(([k,e,t])=>{ const L = roleLabel(k, OB.age); return `<button class="pill ${OB.roles.has(k)?'on':''}" data-act="arTog" data-arg="roles|${k}">${L?L[0]:t}</button>` }).join('')}</div>
@@ -2031,12 +2037,12 @@ const A = {
   planDone: (id, el, e) => { const it = S.plan.find(p=>p.id===id); it.done = !it.done; if (it.done) { earn(2, it.title, e); addXP(25); addBond(8); buddyReact(); if (it.tag==='PILLS') buddySay('Pills taken. Proud of you.') } render(true) },
   day: o => { planDay = +o; render(true) },
   addAny: (tm) => { window.__ad = {mode:'daily', time: typeof tm==='string' && tm ? tm : '', type:'build', dur:30, date:iso(0), goal:1, unit:'', track:'done'}; openSheet(addSheet()); setTimeout(()=>{ const f = $('#ad-n'); f && f.focus() }, 300) },
-  adTpl: n => { const f = libFind(n), r = f ? f[0] : null; if (!r) return; const e = window.__ad, hx = {goal:r[2], unit:r[3]}; Object.assign(e, {goal:r[2], unit:r[3], type:f[1]==='quit'?'break':'build', mode:'daily', track:trackOf(hx)}); $('#ad-n').value = n; adRefresh() },
+  adTpl: n => { const f = libFind(n), r = f ? f[0] : null; if (!r) return; const e = window.__ad, hx = {goal:r[2], unit:r[3]}; Object.assign(e, {goal:r[2], unit:r[3], type:f[1]==='quit'?'break':'build', mode:'daily', track:trackOf(hx)}); e.tpl = n; $('#ad-n').value = n; document.querySelectorAll('#sheet [data-act=adTpl]').forEach(x=>x.classList.toggle('on', x.dataset.arg===n)); adRefresh() },
   adMode: m => { window.__ad.mode = m; if (m==='once' && !window.__ad.time) window.__ad.time = toT(Math.ceil((Math.max(nowM(),wakeM0())+30)/15)*15); const n = $('#ad-n').value; adRefresh() },
   adSet: arg => { const [k,v] = arg.split('|'); const e = window.__ad; if (typeof WHEELS['ad-w']==='number' && k!=='track' && k!=='unit' && k!=='type') e.goal = WHEELS['ad-w']; if (k==='type') delete WHEELS['ad-w']; e[k] = k==='goal'||k==='dur' ? +v : v; if (k==='time' && v==='') e.time = '';
-    if (k==='type') e.track = 'done'; if (k==='track' || k==='unit') { if (k==='track') e.unit = v==='count' ? 'glasses' : v==='limit' ? 'cups' : ''; const vals = wheelVals(e.track, e.unit); e.goal = vals[Math.min(vals.length-1, v==='min'?5:v==='times'?1:v==='limit'?2:Math.floor(vals.length/3))] } const n = $('#ad-n').value; adRefresh() },
-  adUnit: v => { if (window.__ad && window.__ad.unit.replace(' max','') !== v && Date.now()-(window.__wl||0) > 450) { delete WHEELS['ad-w']; A.adSet('unit|'+v) } },
-  adTrack: v => { if (window.__ad && window.__ad.track !== v && Date.now()-(window.__wl||0) > 450) { const n = $('#ad-n').value; delete WHEELS['ad-w']; A.adSet('track|'+v) } },
+    if (k==='type') e.track = 'done'; if (k==='track' || k==='unit') { if (k==='track') e.unit = v==='count' ? 'glasses' : v==='limit' ? 'cups' : ''; const vals = wheelVals(e.track, e.unit); e.goal = vals[Math.min(vals.length-1, v==='min'?5:v==='times'?1:v==='limit'?2:Math.floor(vals.length/3))] } const n = $('#ad-n').value; adRefresh(window.__adKeep) },
+  adUnit: v => { if (window.__ad && window.__ad.unit.replace(' max','') !== v && Date.now()-(window.__wl||0) > 450) { delete WHEELS['ad-w']; window.__adKeep = ['ad-track','ad-unit']; A.adSet('unit|'+v); window.__adKeep = null } },
+  adTrack: v => { if (window.__ad && window.__ad.track !== v && Date.now()-(window.__wl||0) > 450) { const n = $('#ad-n').value; delete WHEELS['ad-w']; window.__adKeep = ['ad-track']; A.adSet('track|'+v); window.__adKeep = null } },
   adSave: () => { const n = $('#ad-n').value.trim(); if (!n) { $('#ad-n').classList.add('shake'); setTimeout(()=>$('#ad-n').classList.remove('shake'),500); return }
     const e = window.__ad, tEl = $('#ad-t'), time = tEl && tEl.value ? tEl.value : (e.time||''), g = e.track==='done' ? 1 : Math.max(e.track==='limit'?0:1, WHEELS['ad-w']!=null ? WHEELS['ad-w'] : e.goal), u = e.track==='times' ? 'times' : e.track==='min' ? 'min' : e.track==='limit' ? e.unit.replace(' max','')+' max' : e.track==='count' ? e.unit : '', kind = {done:'check',times:'check',min:'time',count:'count',limit:'limit'}[e.track];
     if (e.mode==='daily') S.habits.push(hNorm({id:'h'+Date.now().toString(36), name:n, goal:g, unit:u, kind, count:0, type:e.type, t: time||undefined, group:e.type==='break'?'quit':'mine', meta:'', done:false, notes:{}}));
@@ -2201,7 +2207,7 @@ function finishFocus(){ clearInterval(F.timer); F.running = false; F.sec = 0; S.
 Object.assign(A, A2);
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const fn = A[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg, el, e) } });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.dataset && e.target.dataset.enter) A[e.target.dataset.enter](e.target.dataset.arg) });
-document.addEventListener('input', e => { if (e.target.id==='obwake'||e.target.id==='obsleep') { const v = toT(+e.target.value % 1440); if (e.target.id==='obwake') OB.wake = v; else OB.sleep = v; $('#obwv').textContent = fmt(OB.wake).toLowerCase(); $('#obsv').textContent = fmt(OB.sleep).toLowerCase(); $('#obhrs').textContent = sleepLine(); return }
+document.addEventListener('input', e => { if (e.target.id==='ad-n' && window.__ad && window.__ad.tpl) { window.__ad.tpl = null; document.querySelectorAll('#sheet [data-act=adTpl].on').forEach(x=>x.classList.remove('on')) } if (e.target.id==='obwake'||e.target.id==='obsleep') { const v = toT(+e.target.value % 1440); if (e.target.id==='obwake') { OB.wake = v; OB.sleep = toT(((toM(v) - 480) % 1440 + 1440) % 1440); const sx = $('#obsleep'); if (sx) sx.value = toM(OB.sleep) } else OB.sleep = v; $('#obwv').textContent = fmt(OB.wake).toLowerCase(); $('#obsv').textContent = fmt(OB.sleep).toLowerCase(); $('#obhrs').textContent = sleepLine(); return }
   if (e.target.id==='covsc') { const v = +e.target.value; S.comp.cov = {...cvOf(S.comp), sc:v/100}; const l = $('#scv'); if (l) l.textContent = v+'%'; const st = $('#stchar'); if (st) st.innerHTML = charSVG(tryComp(),{live:true,expr:'happy'}); save(); return }
   const b = e.target.dataset && e.target.dataset.bind; if (b==='cname') { OB.cname = e.target.value; OB.cnamed = true } if (b==='name') OB.name = e.target.value; if (b==='handle') OB.handle = e.target.value; if (b==='gmail') { OB.gmail = e.target.value; const nb = document.querySelector('[data-act=obNext]'); if (nb) nb.disabled = !(OB.gok && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(OB.gmail)) } if (b==='becoming') OB.becoming = e.target.value });
 /* hold-to-reset */
