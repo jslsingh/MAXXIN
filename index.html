@@ -215,6 +215,10 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 .holdbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(229,52,31,.22)}
 .holdbtn.holding i{width:100%;transition:width 2s linear}
 #tabs .plus{min-width:60px}
+.adbody{min-height:470px;display:flex;flex-direction:column;gap:12px}
+.adbody.adin{animation:adIn .22s ease both}
+@keyframes adIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.adfoot{position:sticky;bottom:0;padding:14px 0 0;background:linear-gradient(transparent,var(--bg) 28%)}
 .xxfloat{position:sticky;bottom:0;display:flex;justify-content:flex-end;pointer-events:none;padding:18px 0 4px;background:linear-gradient(transparent,var(--bg) 40%)}
 .xxfloat button{pointer-events:auto;display:flex;align-items:center;gap:10px;height:56px;padding:0 22px 0 16px;border:none;border-radius:56px;background:var(--inv);color:var(--invfg);font:800 14px var(--font);letter-spacing:.3px;box-shadow:0 12px 28px rgba(0,0,0,.28);transition:transform .12s}
 .xxfloat button:active{transform:scale(.96)}
@@ -1520,13 +1524,8 @@ function wheel(id, vals, cur, suffix, labels, on){ window.__wl = Date.now(); con
   return `<div class="wheel" id="${id}" ${on?`data-on="${on}"`:''} data-vals='${JSON.stringify(vals)}'><div class="wpad"></div>${vals.map((v,j)=>`<div class="wi ${j===i?'on':''}">${labels?labels[j]:N(v)}${suffix?` <small>${suffix}</small>`:''}</div>`).join('')}<div class="wpad"></div></div>` }
 document.addEventListener('scroll', e => { const w = e.target; if (!w.classList || !w.classList.contains('wheel')) return; clearTimeout(w._t); w._t = setTimeout(()=>{ const vals = JSON.parse(w.dataset.vals), i = Math.max(0, Math.min(vals.length-1, Math.round(w.scrollTop/40))); if (vals[i]==null || Date.now()-(window.__wl||0) < 450) return; const prev = WHEELS[w.id]; WHEELS[w.id] = vals[i]; w.querySelectorAll('.wi').forEach((x,j)=>x.classList.toggle('on', j===i)); if (w.dataset.on && prev !== vals[i] && A[w.dataset.on]) A[w.dataset.on](vals[i]); try { navigator.vibrate && navigator.vibrate(4) } catch(_){} }, 80) }, true);
 function trackOf(h){ const K = kindOf(h); return K==='time' ? 'min' : K==='limit' ? 'limit' : K==='count' ? 'count' : (h.goal>1 ? 'times' : 'done') }
-function addSheet(name){ const e = window.__ad, tpls = ['Drink water','Walk','Read','Workout','Meditate','Take meds','Less social apps','Journal'].filter(n=>!isTeen() || !/meds/i.test(n));
-  return `<div class="big" style="font-size:32px">add<span class="dot">.</span></div>
-  <div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${tpls.map(n=>`<button class="pill" data-act="adTpl" data-arg="${n}" style="flex-shrink:0">${hIcon(n)}<span style="margin-left:6px">${n.toLowerCase()}</span></button>`).join('')}<button class="pill" data-act="lib" style="flex-shrink:0">more…</button></div>
-  <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
-    <input id="ad-n" class="field" maxlength="40" placeholder="what? e.g. stretch, call mom, submit report" value="${esc(name||'')}">
-    <div class="seg2">${[['daily','every day'],['once','just once']].map(([k,l])=>`<button class="${e.mode===k?'on':''}" data-act="adMode" data-arg="${k}">${l}</button>`).join('')}</div>
-    ${e.mode==='daily' ? `
+function adBody(){ const e = window.__ad;
+  if (e.mode==='daily') return `
       <div class="seg2">${[['build','do it'],['break','quit it']].map(([k,l])=>`<button class="${e.type===k?'on':''}" data-act="adSet" data-arg="type|${k}">${l}</button>`).join('')}</div>
       <div class="lbl"><span>track it by</span><span></span></div>
       ${(()=>{ const T = e.type==='break'?[['done','stayed clean'],['limit','daily limit']]:[['done','just done'],['times','times a day'],['min','minutes'],['count','a count']];
@@ -1534,14 +1533,23 @@ function addSheet(name){ const e = window.__ad, tpls = ['Drink water','Walk','Re
         return `<div class="wrow"><div class="wheelbox">${wheel('ad-track', T.map(x=>x[0]), e.track, '', T.map(x=>x[1]), 'adTrack')}</div>${U?`<div class="wheelbox">${wheel('ad-unit', U, e.unit.replace(' max',''), '', U.map(u=>u==='min'?'minutes':u), 'adUnit')}</div>`:''}</div>` })()}
       ${e.track!=='done'?`<div class="wheelbox">${wheel('ad-w', wheelVals(e.track, e.unit), e.goal, e.track==='times'?'× a day':e.track==='min'?'min':e.track==='limit'?(e.unit.replace(' max','')==='min'?'min max':'max'):e.unit)}</div>`:''}
       <div class="lbl"><span>when</span><span></span></div>
-      <div class="chips"><button class="pill ${!e.time?'on':''}" data-act="adSet" data-arg="time|">any time</button><input id="ad-t" class="field" type="time" value="${e.time}" style="width:140px;height:36px" onchange="window.__ad.time=this.value"></div>`
-    : `
+      <div class="chips"><button class="pill ${!e.time?'on':''}" data-act="adSet" data-arg="time|">any time</button><input id="ad-t" class="field" type="time" value="${e.time}" style="width:140px;height:36px" onchange="window.__ad.time=this.value"></div>`;
+  return `
       <div class="lbl"><span>when</span><span></span></div>
-      <div class="chips">${[['today',iso(0)],['tomorrow',iso(1)]].map(([l,k])=>`<button class="pill ${e.date===k?'on':''}" data-act="adSet" data-arg="date|${k}">${l}</button>`).join('')}<input id="ad-t" class="field" type="time" value="${e.time}" style="width:140px;height:36px"></div>
+      <div class="chips">${[['today',iso(0)],['tomorrow',iso(1)]].map(([l,k])=>`<button class="pill ${e.date===k?'on':''}" data-act="adSet" data-arg="date|${k}">${l}</button>`).join('')}<input id="ad-t" class="field" type="time" value="${e.time}" style="width:140px;height:36px" onchange="window.__ad.time=this.value"></div>
       <div class="lbl"><span>how long</span><span></span></div>
-      <div class="chips">${[15,30,60,90,120].map(m=>`<button class="pill ${e.dur===m?'on':''}" data-act="adSet" data-arg="dur|${m}">${durTxt(m)}</button>`).join('')}</div>`}
-    <button class="btn" data-act="adSave" style="height:54px;margin-top:4px">add</button>
-  </div>` }
+      <div class="chips">${[15,30,60,90,120].map(m=>`<button class="pill ${e.dur===m?'on':''}" data-act="adSet" data-arg="dur|${m}">${durTxt(m)}</button>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:14px">one-off items land on your day's timeline.</div>` }
+function addSheet(name){ const e = window.__ad, tpls = ['Drink water','Walk','Read','Workout','Meditate','Take meds','Less social apps','Journal'].filter(n=>!isTeen() || !/meds/i.test(n));
+  return `<div class="big" style="font-size:32px">add<span class="dot">.</span></div>
+  <div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${tpls.map(n=>`<button class="pill" data-act="adTpl" data-arg="${n}" style="flex-shrink:0">${hIcon(n)}<span style="margin-left:6px">${n.toLowerCase()}</span></button>`).join('')}<button class="pill" data-act="lib" style="flex-shrink:0">more…</button></div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+    <input id="ad-n" class="field" maxlength="40" placeholder="what? e.g. stretch, call mom, submit report" value="${esc(name||'')}">
+    <div class="seg2">${[['daily','every day'],['once','just once']].map(([k,l])=>`<button class="${e.mode===k?'on':''}" data-act="adMode" data-arg="${k}">${l}</button>`).join('')}</div>
+    <div id="ad-body" class="adbody adin">${adBody()}</div>
+  </div>
+  <div class="adfoot"><button class="btn" data-act="adSave" style="height:54px;width:100%">add</button></div>` }
+function adRefresh(){ const b = document.getElementById('ad-body'); if (!b) return; const n = $('#ad-n') ? $('#ad-n').value : ''; b.classList.remove('adin'); b.innerHTML = adBody(); void b.offsetWidth; b.classList.add('adin'); }
 function roleSheet(){ const rs = ROLES.filter(([k])=>roleOk(k, OB.age));
   return `<div class="big" style="font-size:30px">what fills your day<span class="dot">.</span></div><div class="muted" style="font-size:13px;margin-top:4px">pick up to 3.</div>
   <div class="chips" style="margin-top:12px">${rs.map(([k,e,t])=>{ const L = roleLabel(k, OB.age); return `<button class="pill ${OB.roles.has(k)?'on':''}" data-act="arTog" data-arg="roles|${k}">${L?L[0]:t}</button>` }).join('')}</div>
@@ -2019,10 +2027,10 @@ const A = {
   planDone: (id, el, e) => { const it = S.plan.find(p=>p.id===id); it.done = !it.done; if (it.done) { earn(2, it.title, e); addXP(25); addBond(8); buddyReact(); if (it.tag==='PILLS') buddySay('Pills taken. Proud of you.') } render(true) },
   day: o => { planDay = +o; render(true) },
   addAny: (tm) => { window.__ad = {mode:'daily', time: typeof tm==='string' && tm ? tm : '', type:'build', dur:30, date:iso(0), goal:1, unit:'', track:'done'}; openSheet(addSheet()); setTimeout(()=>{ const f = $('#ad-n'); f && f.focus() }, 300) },
-  adTpl: n => { const f = libFind(n), r = f ? f[0] : null; if (!r) return; const e = window.__ad, hx = {goal:r[2], unit:r[3]}; Object.assign(e, {goal:r[2], unit:r[3], type:f[1]==='quit'?'break':'build', mode:'daily', track:trackOf(hx)}); $('#ad-n').value = n; $('#sheet .panel').innerHTML = '<div class="grab"></div>' + addSheet(n) },
-  adMode: m => { window.__ad.mode = m; if (m==='once' && !window.__ad.time) window.__ad.time = toT(Math.ceil((Math.max(nowM(),wakeM0())+30)/15)*15); const n = $('#ad-n').value; $('#sheet .panel').innerHTML = '<div class="grab"></div>' + addSheet(n) },
+  adTpl: n => { const f = libFind(n), r = f ? f[0] : null; if (!r) return; const e = window.__ad, hx = {goal:r[2], unit:r[3]}; Object.assign(e, {goal:r[2], unit:r[3], type:f[1]==='quit'?'break':'build', mode:'daily', track:trackOf(hx)}); $('#ad-n').value = n; adRefresh() },
+  adMode: m => { window.__ad.mode = m; if (m==='once' && !window.__ad.time) window.__ad.time = toT(Math.ceil((Math.max(nowM(),wakeM0())+30)/15)*15); const n = $('#ad-n').value; adRefresh() },
   adSet: arg => { const [k,v] = arg.split('|'); const e = window.__ad; if (WHEELS['ad-w']!=null && k!=='track' && k!=='unit' && k!=='type') e.goal = WHEELS['ad-w']; if (k==='type') delete WHEELS['ad-w']; e[k] = k==='goal'||k==='dur' ? +v : v; if (k==='time' && v==='') e.time = '';
-    if (k==='type') e.track = 'done'; if (k==='track' || k==='unit') { if (k==='track') e.unit = v==='count' ? 'glasses' : v==='limit' ? 'cups' : ''; const vals = wheelVals(e.track, e.unit); e.goal = vals[Math.min(vals.length-1, v==='min'?5:v==='times'?1:v==='limit'?2:Math.floor(vals.length/3))] } const n = $('#ad-n').value; $('#sheet .panel').innerHTML = '<div class="grab"></div>' + addSheet(n) },
+    if (k==='type') e.track = 'done'; if (k==='track' || k==='unit') { if (k==='track') e.unit = v==='count' ? 'glasses' : v==='limit' ? 'cups' : ''; const vals = wheelVals(e.track, e.unit); e.goal = vals[Math.min(vals.length-1, v==='min'?5:v==='times'?1:v==='limit'?2:Math.floor(vals.length/3))] } const n = $('#ad-n').value; adRefresh() },
   adUnit: v => { if (window.__ad && window.__ad.unit.replace(' max','') !== v && Date.now()-(window.__wl||0) > 450) { delete WHEELS['ad-w']; A.adSet('unit|'+v) } },
   adTrack: v => { if (window.__ad && window.__ad.track !== v && Date.now()-(window.__wl||0) > 450) { const n = $('#ad-n').value; delete WHEELS['ad-w']; A.adSet('track|'+v) } },
   adSave: () => { const n = $('#ad-n').value.trim(); if (!n) { $('#ad-n').classList.add('shake'); setTimeout(()=>$('#ad-n').classList.remove('shake'),500); return }
