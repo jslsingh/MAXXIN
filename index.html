@@ -215,6 +215,8 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 .holdbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(229,52,31,.22)}
 .holdbtn.holding i{width:100%;transition:width 2s linear}
 #tabs .plus{min-width:60px}
+.wheel{touch-action:pan-y;overscroll-behavior:contain}
+#app .pill.on,#app .seg2 button.on{background:linear-gradient(145deg,var(--red) 0%,color-mix(in srgb,var(--red) 72%,#000) 100%)!important;color:var(--onacc)!important;box-shadow:0 4px 14px color-mix(in srgb,var(--red) 30%,transparent)}
 .wheelbox.off{opacity:.32;filter:blur(1.4px) saturate(.6);pointer-events:none;transition:opacity .25s,filter .25s}
 .wheelbox.off::before{background:transparent}
 .adbody{min-height:470px;display:flex;flex-direction:column;gap:12px}
@@ -2273,7 +2275,7 @@ setInterval(()=>{ if (!$('#buddy').classList.contains('gone') && Math.random() <
     g = null }, {passive:true});
   // sheet: drag down to close
   const pn = $('#sheet .panel'); let sg = null;
-  pn.addEventListener('touchstart', e => { if (pn.scrollTop > 0 && !e.target.closest('.grab')) return; sg = {y:e.touches[0].clientY, d:0} }, {passive:true});
+  pn.addEventListener('touchstart', e => { if (e.target.closest('.wheelbox,.wheel,input,.chips,.ltabs')) return; if (pn.scrollTop > 0 && !e.target.closest('.grab')) return; sg = {y:e.touches[0].clientY, d:0} }, {passive:true});
   pn.addEventListener('touchmove', e => { if (!sg) return; sg.d = Math.max(0, e.touches[0].clientY - sg.y); pn.style.transition = 'none'; pn.style.transform = `translateY(${sg.d}px)` }, {passive:true});
   pn.addEventListener('touchend', () => { if (!sg) return; pn.style.transition = ''; pn.style.transform = ''; if (sg.d > 90) closeSheet(); sg = null }, {passive:true});
 })();
