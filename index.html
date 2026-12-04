@@ -215,6 +215,8 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 .holdbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(229,52,31,.22)}
 .holdbtn.holding i{width:100%;transition:width 2s linear}
 #tabs .plus{min-width:60px}
+.wheelbox.off{opacity:.32;filter:blur(1.4px) saturate(.6);pointer-events:none;transition:opacity .25s,filter .25s}
+.wheelbox.off::before{background:transparent}
 .adbody{min-height:470px;display:flex;flex-direction:column;gap:12px}
 .adbody.adin{animation:adIn .22s ease both}
 @keyframes adIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1530,8 +1532,8 @@ function adBody(){ const e = window.__ad;
       <div class="lbl"><span>track it by</span><span></span></div>
       ${(()=>{ const T = e.type==='break'?[['done','stayed clean'],['limit','daily limit']]:[['done','just done'],['times','times a day'],['min','minutes'],['count','a count']];
         const U = e.track==='count' ? ['glasses','pages','steps','km','cups','servings'] : e.track==='limit' ? ['cups','min'] : null;
-        return `<div class="wrow"><div class="wheelbox">${wheel('ad-track', T.map(x=>x[0]), e.track, '', T.map(x=>x[1]), 'adTrack')}</div>${U?`<div class="wheelbox">${wheel('ad-unit', U, e.unit.replace(' max',''), '', U.map(u=>u==='min'?'minutes':u), 'adUnit')}</div>`:''}</div>` })()}
-      ${e.track!=='done'?`<div class="wheelbox">${wheel('ad-w', wheelVals(e.track, e.unit), e.goal, e.track==='times'?'× a day':e.track==='min'?'min':e.track==='limit'?(e.unit.replace(' max','')==='min'?'min max':'max'):e.unit)}</div>`:''}
+        return `<div class="wrow"><div class="wheelbox">${wheel('ad-track', T.map(x=>x[0]), e.track, '', T.map(x=>x[1]), 'adTrack')}</div>${U?`<div class="wheelbox">${wheel('ad-unit', U, e.unit.replace(' max',''), '', U.map(u=>u==='min'?'minutes':u), 'adUnit')}</div>`:`<div class="wheelbox off">${wheel('ad-unit-off', ['—'], '—', '', ['unit'])}</div>`}</div>` })()}
+      ${e.track!=='done'?`<div class="wheelbox">${wheel('ad-w', wheelVals(e.track, e.unit), e.goal, e.track==='times'?'× a day':e.track==='min'?'min':e.track==='limit'?(e.unit.replace(' max','')==='min'?'min max':'max'):e.unit)}</div>`:`<div class="wheelbox off">${wheel('ad-w-off', ['—'], '—', '', ['no target needed'])}</div>`}
       <div class="lbl"><span>when</span><span></span></div>
       <div class="chips"><button class="pill ${!e.time?'on':''}" data-act="adSet" data-arg="time|">any time</button><input id="ad-t" class="field" type="time" value="${e.time}" style="width:140px;height:36px" onchange="window.__ad.time=this.value"></div>`;
   return `
@@ -2029,7 +2031,7 @@ const A = {
   addAny: (tm) => { window.__ad = {mode:'daily', time: typeof tm==='string' && tm ? tm : '', type:'build', dur:30, date:iso(0), goal:1, unit:'', track:'done'}; openSheet(addSheet()); setTimeout(()=>{ const f = $('#ad-n'); f && f.focus() }, 300) },
   adTpl: n => { const f = libFind(n), r = f ? f[0] : null; if (!r) return; const e = window.__ad, hx = {goal:r[2], unit:r[3]}; Object.assign(e, {goal:r[2], unit:r[3], type:f[1]==='quit'?'break':'build', mode:'daily', track:trackOf(hx)}); $('#ad-n').value = n; adRefresh() },
   adMode: m => { window.__ad.mode = m; if (m==='once' && !window.__ad.time) window.__ad.time = toT(Math.ceil((Math.max(nowM(),wakeM0())+30)/15)*15); const n = $('#ad-n').value; adRefresh() },
-  adSet: arg => { const [k,v] = arg.split('|'); const e = window.__ad; if (WHEELS['ad-w']!=null && k!=='track' && k!=='unit' && k!=='type') e.goal = WHEELS['ad-w']; if (k==='type') delete WHEELS['ad-w']; e[k] = k==='goal'||k==='dur' ? +v : v; if (k==='time' && v==='') e.time = '';
+  adSet: arg => { const [k,v] = arg.split('|'); const e = window.__ad; if (typeof WHEELS['ad-w']==='number' && k!=='track' && k!=='unit' && k!=='type') e.goal = WHEELS['ad-w']; if (k==='type') delete WHEELS['ad-w']; e[k] = k==='goal'||k==='dur' ? +v : v; if (k==='time' && v==='') e.time = '';
     if (k==='type') e.track = 'done'; if (k==='track' || k==='unit') { if (k==='track') e.unit = v==='count' ? 'glasses' : v==='limit' ? 'cups' : ''; const vals = wheelVals(e.track, e.unit); e.goal = vals[Math.min(vals.length-1, v==='min'?5:v==='times'?1:v==='limit'?2:Math.floor(vals.length/3))] } const n = $('#ad-n').value; adRefresh() },
   adUnit: v => { if (window.__ad && window.__ad.unit.replace(' max','') !== v && Date.now()-(window.__wl||0) > 450) { delete WHEELS['ad-w']; A.adSet('unit|'+v) } },
   adTrack: v => { if (window.__ad && window.__ad.track !== v && Date.now()-(window.__wl||0) > 450) { const n = $('#ad-n').value; delete WHEELS['ad-w']; A.adSet('track|'+v) } },
