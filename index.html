@@ -219,6 +219,7 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 #app .pill.on,#app .seg2 button.on{background:linear-gradient(145deg,var(--red) 0%,color-mix(in srgb,var(--red) 72%,#000) 100%)!important;color:var(--onacc)!important;box-shadow:0 4px 14px color-mix(in srgb,var(--red) 30%,transparent)}
 .wheelbox.off{opacity:.32;filter:blur(1.4px) saturate(.6);pointer-events:none;transition:opacity .25s,filter .25s}
 .wheelbox.off::before{background:transparent}
+article.card.post{border:1px solid color-mix(in srgb,var(--red) 26%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 8%,transparent),0 6px 26px -8px color-mix(in srgb,var(--red) 32%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,var(--card)),var(--card) 55%)}
 .chalcard{width:100%;text-align:left;color:inherit;font:inherit;border:none;margin-top:12px;padding:14px 16px}
 .cnum{font-size:26px;font-weight:900;letter-spacing:-1px}.cnum small{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:0}
 .cbar{height:6px;border-radius:6px;background:var(--line);margin-top:12px;overflow:hidden}.cbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),color-mix(in srgb,var(--red) 65%,#000))}
@@ -1047,7 +1048,7 @@ function postBody(p){
 const KINDN = {text:'thought',vibe:'vibe',poll:'poll',voice:'voice note',win:'win',health:'workout'};
 function post(p){
   const mine = p.who==='me', fl = feltLine(p);
-  return `<article class="card" style="position:relative">${mine?'':`<button class="pmenu" data-act="postMenu" data-arg="${p.id}" aria-label="report or hide">•••</button>`}
+  return `<article class="card post" style="position:relative">${mine?'':`<button class="pmenu" data-act="postMenu" data-arg="${p.id}" aria-label="report or hide">•••</button>`}
     ${p.redrop?`<div class="muted" style="font-size:11px;font-weight:700;margin:-2px 0 8px 2px;display:flex;gap:6px;align-items:center">${I.redrop} You re-dropped</div>`:''}
     <div style="display:flex;align-items:center;gap:10px"><button data-act="person" data-arg="${p.who}" style="background:none;border:none;padding:0">${cav(p.who,40)}</button>
       <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><button data-act="person" data-arg="${p.who}" style="background:none;border:none;padding:0;font:inherit">${esc(nameOf(p.who))}</button><span class="tagmini" ${mine?'style="background:var(--red)"':''}>${tagOf(p.who)}</span></div><div class="muted" style="font-size:11px">@${esc(handleOf(p.who))} · ${p.time}</div></div><span class="pkind"><i></i>${KINDN[p.kind]||'thought'}</span></div>
