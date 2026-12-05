@@ -880,11 +880,11 @@ const DEF = () => ({
 });
 function obGo(dir){ render(); const el = $('#obslide'); if (el) { el.classList.add(dir>0?'in':'back'); el.addEventListener('animationend', ()=>el.classList.remove('in','back'), {once:true}) } $('#screen').scrollTop = 0; const f = $('#obn'); if (f && !OB.name) setTimeout(()=>f.focus(), 350) }
 function obBounce(){ const sv = document.querySelector('.obbud svg, #obchar svg'); if (sv) kick(sv, pick([-16,16])); setTimeout(()=>{ document.querySelectorAll('.obbud .cwrap.hop,#obchar.hop').forEach(x=>{ x.classList.remove('hop'); x.classList.add('idle') }) }, 650) }
-function obPlan(){ const W = toM(OB.wake), SL = toM(OB.sleep) <= W ? toM(OB.sleep)+1440 : toM(OB.sleep), G = goalsFor(), out = [{t:OB.wake,title:`Wake up by ${fmt(OB.wake).toLowerCase()}`,sub:'Water first, phone later',tag:'ROUTINE'}];
+function obPlan(){ const W = toM(OB.wake), SL = toM(OB.sleep) <= W ? toM(OB.sleep)+1440 : toM(OB.sleep), G = goalsFor(), out = obSleep() ? [{t:OB.wake,title:`Wake up by ${fmt(OB.wake).toLowerCase()}`,sub:'Water first, phone later',tag:'ROUTINE'}] : [];
   const clamp = m => Math.max(W+15, Math.min(m, SL-75));
   for (const [g,t] of G) { if (!OB.goals.has(g) || !t) continue; let at = clamp(W + ((toM(t) - 420 + 1440) % 1440) * Math.min(1, (SL - W - 60) / (1380 - 420))); at = Math.round(at/15)*15; while (out.some(o=>toM(o.t)===at%1440)) at += 15;
     out.push({t:toT(at), title:g.charAt(0).toUpperCase()+g.slice(1), sub:'From your goals', tag:/deadline|assign|homework|invoice|client/.test(g)?'DEADLINE':/gym|walk|body|fitness|workout/.test(g)?'WORKOUT':/study|notes|exam|learn|read|class|practice/.test(g)?'STUDY':/meet|call|check-in|follow/.test(g)?'MEETING':/meds/.test(g)?'PILLS':'TASK'}) }
-  out.push({t:toT(SL-30),title:'Screens off, into bed',sub:'Asleep by '+fmt(OB.sleep).toLowerCase(),tag:'SLEEP'});
+  if (obSleep()) out.push({t:toT(SL-30),title:'Screens off, into bed',sub:'Asleep by '+fmt(OB.sleep).toLowerCase(),tag:'SLEEP'});
   return out.sort((a,b)=>((toM(a.t)-W+1440)%1440)-((toM(b.t)-W+1440)%1440)).map((x,i)=>({...x, id:'p'+i, done:false, daily:true})) }
 function freshStart(){
   const picks = OB.first && OB.first.size ? firstIdeas().filter(r=>OB.first.has(r[0])).map(r=>{ const x = [...r]; if (x[0]==='Wake up on time') x[0] = `Wake up by ${fmt(OB.wake).toLowerCase()}`; if (x[0]==='Sleep on time') x[0] = `Sleep by ${fmt(OB.sleep).toLowerCase()}`; return x }) : OB.lacks && OB.lacks.size ? obPatterns() : OBPATS.filter(([n])=>OB.pats.has(n));
@@ -899,6 +899,7 @@ const circle = () => (S.fresh && !S.demoCircle) ? [] : Object.keys(PEOPLE).filte
 let S;
 try { S = JSON.parse(localStorage.getItem('drops-v6')) } catch(e) { S = null }
 if (!S || S.v !== 6) S = DEF();
+(function sleepMigrate(){ try { if (S.sleepOn === undefined) { S.sleepOn = !S.fresh; if (!S.sleepOn) S.plan = (S.plan||[]).filter(p=>!(p.tag==='SLEEP' || (p.tag==='ROUTINE' && /^wake up by/i.test(p.title)))) } } catch(e){} })();
 (function clean(){ try { (S.plan||[]).forEach(p=>{ if (!p.daily && !p.date) p.date = iso(0); if (!p.dur) p.dur = 30 }); if (S.habits) { const fresh = !S.hist; rollover(); if (fresh && !S.fresh) seedHistory(), hRecord() } if (!S.mode) S.mode = S.theme==='neon' ? 'dark' : 'light'; if (!ACCENTS[S.accent]) S.accent = 'red'; if (!S.becoming) S.becoming = 'Someone who keeps promises to themselves'; (S.habits||[]).forEach(h=>{ if (!h.type) h.type = /clean|^no /i.test(h.meta+' '+h.name) || h.meta==='Break' ? 'break' : 'build' }); if (S.user) { delete S.user.photo; delete S.user.cover; S.user.links = S.user.links || [] }
   if (S.comp) S.comp.acc = (S.comp.acc||[]).filter(a=>ACC[a]);
   S.posts = (S.posts||[]).filter(p=>p.kind!=='photo'); if (S.own && S.own.acc) S.own.acc = S.own.acc.filter(a=>ACC[a]) } catch(e){} })();
@@ -1164,8 +1165,8 @@ V.onboard = () => {
   if (st==='lack') { b = buddy('focused', OB.cheer||'be honest. no one sees this.') + H('what do you lack most', 'pick up to 3.') + `<div class="obgrid two">${LACKS.map(([k])=>obOpt('obTog','lacks|'+k,OB.lacks.has(k),LI(LACK_IC[k]),k)).join('')}</div>`; canNext = OB.lacks.size>0; }
   if (st==='first') { const ideas = firstIdeas(); if (!OB.first.size && !OB.firstTouched) ideas.slice(0,2).forEach(r=>OB.first.add(r[0]));
     b = buddy('excited', OB.cheer||'start small. stack wins.') + H('your first reps', 'pick 1 to 3. small reps, every day.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${ideas.map(([nm,t,e,g,u])=>obOpt('obFirst',nm,OB.first.has(nm),hIcon(nm),nm.toLowerCase(),(t==='break'?'quit · ':'')+(g>1?`${g} ${u} a day`:'once a day'))).join('')}</div>`; canNext = OB.first.size>0; nextLbl = 'create them'; }
-  if (st==='times') { const sl = (id, v) => `<input type="range" class="rng" id="${id}" min="0" max="1425" step="15" value="${toM(v)}">`;
-    b = buddy('sleepy', OB.cheer||'locked in. i’m with you. now, your sleep.') + H('your max sleep', 'not what you do now. what you’re aiming for. sleep is where you level up.') + `<div class="card" style="margin-top:16px"><div class="lbl"><span>i want to wake up at</span><span id="obwv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.wake).toLowerCase()}</span></div>${sl('obwake',OB.wake)}<div class="lbl" style="margin-top:18px"><span>i want to be asleep by</span><span id="obsv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.sleep).toLowerCase()}</span></div>${sl('obsleep',OB.sleep)}<div class="muted" id="obhrs" style="font-size:13px;margin-top:12px">${sleepLine()}</div></div>`; }
+  if (st==='times') { const sl = (id, v) => `<input type="range" class="rng" id="${id}" min="0" max="1425" step="15" value="${toM(v)}">`, on = obSleep();
+    b = buddy('sleepy', OB.cheer||(on?'locked in. i’m with you. now, your sleep.':'no stress. your call.')) + H('want help with sleep', 'wake and bed times, plus a gentle wind-down at night. skip it and i’ll stay quiet about sleep.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${obOpt('obSet','sleepOn|1',on,'','yes, help me sleep better','set my wake and bed times')}${obOpt('obSet','sleepOn|0',!on,'','not now','leave sleep out. change it anytime in settings')}</div>` + (on ? `<div class="card" style="margin-top:16px"><div class="lbl"><span>i want to wake up at</span><span id="obwv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.wake).toLowerCase()}</span></div>${sl('obwake',OB.wake)}<div class="lbl" style="margin-top:18px"><span>i want to be asleep by</span><span id="obsv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.sleep).toLowerCase()}</span></div>${sl('obsleep',OB.sleep)}<div class="muted" id="obhrs" style="font-size:13px;margin-top:12px">${sleepLine()}</div></div>` : ''); }
   if (st==='age') { nextLbl = 'start day 1'; b = buddy('happy', OB.cheer||'last one. then we start.') + H('how old are you') + `<div class="obgrid two">${AGES.map(a=>obOpt('obSet','age|'+a,OB.age===a,'',a)).join('')}</div>
     ${TEEN_AGES.includes(OB.age)?`<div class="card" style="margin-top:12px"><b style="font-size:15px">a parent or guardian needs to okay this</b><div class="muted" style="font-size:13px;margin-top:4px;line-height:1.4">you’re under 18, so we ask a grown-up first. we’ll email them so they know what drops is.</div>
       <input id="obg" class="field" style="margin-top:10px" type="email" inputmode="email" autocapitalize="off" placeholder="parent or guardian’s email" value="${esc(OB.gmail||'')}" data-bind="gmail">
@@ -1338,7 +1339,8 @@ const nowRel = () => rel(nowM()), sleepRel = () => sleepM() - wakeM0();
 const wakeM = () => toM(S.wakeAt||'07:00');
 const daysSince = k => { if (!k) return 0; const [y,m,d] = k.split('-').map(Number); const n = new Date(); return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(y,m-1,d)) / 864e5) };
 function calcStreak(){ let st = 0; const h = S.hist||{}; for (let o = 0; o < 800; o++) { const d = h[iso(-o)], any = d && Object.values(d).some(v=>v>=1); if (any) st++; else if (o===0) continue; else break } return st }
-function daypart(){ const r = nowRel(), sr = sleepRel(), h = nowM()/60; if (r >= sr) return 'night'; if (r >= sr-90) return 'late'; if (h >= 5 && h < 12) return 'morning'; if (h >= 12 && h < 17) return 'afternoon'; return 'evening' }
+const obSleep = () => { if (OB.sleepOn === '1') return true; if (OB.sleepOn === '0') return false; return [...(OB.first||[]), ...(OB.lacks||[])].some(x=>/sleep|wake/i.test(x)) };
+function daypart(){ const r = nowRel(), sr = sleepRel(), h = nowM()/60; if (S.sleepOn) { if (r >= sr) return 'night'; if (r >= sr-90) return 'late' } if (h >= 5 && h < 12) return 'morning'; if (h >= 12 && h < 17) return 'afternoon'; return 'evening' }
 function autoWake(){ const w = (S.plan||[]).find(p=>p.daily && p.tag==='ROUTINE' && /^wake up/i.test(p.title)); if (w && !w.done && nowRel() < sleepRel() && w.woke!==iso(0)) { w.done = true; w.woke = iso(0); w.sub = nowRel() > 90 && nowRel() < 600 ? 'opened maxxin late today · tomorrow, earlier' : 'opened maxxin · you’re up' } }
 const planOn = k => (S.plan||[]).filter(p => p.daily || (p.date||iso(0)) === k);
 const planToday = () => planOn(iso(0));
@@ -1805,7 +1807,7 @@ function buildEvening(){
   gaps.forEach(g => { let c = Math.max(g.s, Math.min(g.used||g.s, g.e)); if (c < hwEnd) c = Math.max(c, Math.min(hwEnd+5, g.e)); if (g.e - c < 10) return;
     if (dropAt===null && c >= hwEnd) { dropAt = c; out.push({s:c,e:c+10,n:'Drop one for your streak',kind:'drop'}); c += 10 }
     if (g.e - c >= 15) { out.push({s:c,e:g.e,n:'Free time · rest, read, call someone',kind:'free'}); free += g.e-c } });
-  out.push({s:wind,e:sleep,n:'Wind down · screens off',kind:'sleep'});
+  if (S.sleepOn) out.push({s:wind,e:sleep,n:'Wind down · screens off',kind:'sleep'});
   out.sort((a,b)=>a.s-b.s);
   return {blocks:out, hwEnd, free};
 }
@@ -1992,7 +1994,7 @@ const A = {
     S.user = {links:[],name:nm, handle:nm?nm.split(' ')[0].toLowerCase().replace(/[^a-z0-9._]/g,''):''}; S.setup = nm ? 0 : 1;
     if (OB.fresh) freshStart();
     if (OB.becoming.trim()) S.becoming = OB.becoming.trim().replace(/\.$/,'');
-    if (OB.fresh) { S.vibe = 'Becoming ' + S.becoming.charAt(0).toLowerCase() + S.becoming.slice(1) + '.'; S.sleepAt = OB.sleep; S.wakeAt = OB.wake; S.order = OB.sort; if (TEEN_AGES.includes(OB.age)) S.guardian = {email:(OB.gmail||'').trim(), ok:!!OB.gok, at:iso(0)}; S.prof = {age:OB.age, role:OB.role, roles:[...OB.roles], goals:[...OB.goals], lacks:[...OB.lacks]}; if (OB.quote) { S.quote = OB.quote; S.saved = [OB.quote.replace(/\.$/,'')] } }
+    if (OB.fresh) { S.vibe = 'Becoming ' + S.becoming.charAt(0).toLowerCase() + S.becoming.slice(1) + '.'; S.sleepAt = OB.sleep; S.wakeAt = OB.wake; S.sleepOn = obSleep(); S.order = OB.sort; if (TEEN_AGES.includes(OB.age)) S.guardian = {email:(OB.gmail||'').trim(), ok:!!OB.gok, at:iso(0)}; S.prof = {age:OB.age, role:OB.role, roles:[...OB.roles], goals:[...OB.goals], lacks:[...OB.lacks]}; if (OB.quote) { S.quote = OB.quote; S.saved = [OB.quote.replace(/\.$/,'')] } }
     S.user.emoji = OB.emoji || '';
     S.comp = newComp(OB.base, OB.cname.trim() || (OB.base==='dee'?'Max':'Bee'), OB.skin, OB.hair); setTimeout(setupNudge, 2600); if (OB.cov!=='none') { S.comp.cov = {k:OB.cov, col:OB.covCol, sc:1}; S.comp.covCol = OB.covCol } S.comp.beard = FACEHAIR[OB.face][1]; S.comp.must = FACEHAIR[OB.face][2]; personId = 'me'; confetti(80); route = 'today'; render(); $('#screen').scrollTop = 0;
     if (!S.fresh) setTimeout(checkinSheet, 900); else S.streak = 1 },
@@ -2029,6 +2031,7 @@ const A = {
     if (j.id) { const x = S.journal[k].find(y=>y.id===j.id); if (x) Object.assign(x, {title, body, mood:j.mood}) } else S.journal[k].push({id:'j'+Date.now().toString(36), date:k, title, body, mood:j.mood, ts:Date.now()});
     save(); closeSheet(); const h = S.habits.find(x=>x.id===j.hid);
     if (h && !h.done) { window.__jsave = true; try { A.habit(h.id) } finally { window.__jsave = false } } else render(true); toast(j.id ? 'saved' : 'entry saved') },
+  sleepTog: () => { S.sleepOn = !S.sleepOn; if (S.sleepOn && !S.sleepAt) S.sleepAt = '22:30'; save(); closeSheet(); render(true); toast(S.sleepOn ? 'sleep help on' : 'sleep help off') },
   hStep: arg => { const [id, v] = arg.split('|'), h = S.habits.find(x=>x.id===id); if (!h) return; const was = h.done;
     h.count = v==='reset' ? 0 : v==='full' ? h.goal : Math.max(0, Math.min(h.goal*3, h.count + +v)); hNorm(h); hRecord();
     if (h.done && !was) { earn(2, h.name); addXP(40); addBond(15); setTimeout(buddyReact, 300) } if (!h.done && was) S.dros = Math.max(0, S.dros-2);
@@ -2176,6 +2179,7 @@ const A = {
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${Object.keys(ACCENTS).map(a=>`<button class="swatch ${S.accent===a?'on':''}" style="background:${ACCENTS[a]}" data-act="accent" data-arg="${a}" aria-label="${a}"></button>`).join('')}</div></div>
     <div class="row"><button data-act="mode" data-arg="${S.mode==='dark'?'light':'dark'}" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">${S.mode==='dark'?'switch to light':'switch to dark'}</button>${I.chev}</div>
     <div class="row"><button data-act="nav" data-arg="widgets" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">widgets</button>${I.chev}</div>
+ <div class="row"><button data-act="sleepTog" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">sleep help<span class="muted" style="display:block;font-size:12px;font-weight:600;margin-top:2px">wind-down nudges at night</span></button><span class="tog ${S.sleepOn?'on':''}" style="pointer-events:none"><i></i></span></div>
  <div class="row"><button data-act="shareToggle" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">share wins with my circle</button><span class="tog ${S.shareWins?'on':''}" style="pointer-events:none"><i></i></span></div>
     ${(S.muted||[]).length?`<div class="row"><div style="flex:1;font-size:14px;font-weight:700">muted</div>${S.muted.map(w=>`<button class="pill" data-act="unmute" data-arg="${w}">${esc(nameOf(w))} ✕</button>`).join('')}</div>`:''}
     <div class="row"><button data-act="privacy" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">privacy & your data</button>${I.chev}</div></div>
