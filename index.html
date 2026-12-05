@@ -219,6 +219,12 @@ textarea.field{height:110px;padding:12px 14px;resize:none}
 #app .pill.on,#app .seg2 button.on{background:linear-gradient(145deg,var(--red) 0%,color-mix(in srgb,var(--red) 72%,#000) 100%)!important;color:var(--onacc)!important;box-shadow:0 4px 14px color-mix(in srgb,var(--red) 30%,transparent)}
 .wheelbox.off{opacity:.32;filter:blur(1.4px) saturate(.6);pointer-events:none;transition:opacity .25s,filter .25s}
 .wheelbox.off::before{background:transparent}
+.chalcard{width:100%;text-align:left;color:inherit;font:inherit;border:none;margin-top:12px;padding:14px 16px}
+.cnum{font-size:26px;font-weight:900;letter-spacing:-1px}.cnum small{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:0}
+.cbar{height:6px;border-radius:6px;background:var(--line);margin-top:12px;overflow:hidden}.cbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),color-mix(in srgb,var(--red) 65%,#000))}
+.cgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px}
+.cd{aspect-ratio:1;border-radius:6px;background:var(--line);display:block}.cd.on{background:linear-gradient(145deg,var(--red),color-mix(in srgb,var(--red) 70%,#000))}
+.cd.today{background:transparent;outline:2px solid var(--ink);outline-offset:-2px}.cd.miss{background:transparent;border:1.5px dashed var(--line)}.cd.future{opacity:.55}
 .tfield{position:relative;display:inline-block}.tfield input{width:150px;height:36px}
 .tfield.off input{opacity:.45;border-style:dashed}
 .tfield em{position:absolute;inset:1px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.3px;color:var(--muted);background:var(--card);border-radius:inherit;pointer-events:none}
@@ -1330,7 +1336,7 @@ function milestone(was){ if (!S.comp) return; const st = S.streak||0;
   if (st > (was||0) && MS.includes(st) && S.lastMs !== st) { S.lastMs = st; shareWin(`${st}-day max streak`, `${st} days straight`, `${st} days of maxxing, no breaks.`, 'flame') }
   const today = iso(0); if (S.habits.length>=2 && S.habits.every(h=>kindOf(h)==='limit' ? !h.over : h.done) && S.perfectShared !== today) { S.perfectShared = today; shareWin('day maxed', 'every rep done', `${S.habits.length} of ${S.habits.length} today. fully maxed.`, 'star') }
   S.habits.forEach(h=>{ const hs = hStreak(h.id); if ([7,21,30,66,100].includes(hs) && (h.ms||0) < hs) { h.ms = hs; shareWin(`${hs} days of`, String(h.name).toLowerCase(), `${hs} days of ${String(h.name).toLowerCase()} in a row.`, 'repeat') } }) }
-function hRecord(){ S.hist = S.hist || {}; setTimeout(()=>{ const was = S.streak; S.streak = calcStreak(); milestone(was) }, 0); const d = S.hist[iso(0)] = {}; S.habits.forEach(h => d[h.id] = kindOf(h)==='limit' ? (h.count<=h.goal ? 1 : 0) : h.goal>1 ? Math.min(1, h.count/h.goal) : (h.done?1:0)) }
+function hRecord(){ S.hist = S.hist || {}; setTimeout(()=>{ const was = S.streak; S.streak = calcStreak(); milestone(was); chalCheck() }, 0); const d = S.hist[iso(0)] = {}; S.habits.forEach(h => d[h.id] = kindOf(h)==='limit' ? (h.count<=h.goal ? 1 : 0) : h.goal>1 ? Math.min(1, h.count/h.goal) : (h.done?1:0)) }
 const nowM = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes() };
 const wakeM0 = () => toM(S.wakeAt||'07:00');
 const sleepM = () => { const w = wakeM0(), m = toM(S.sleepAt||'22:30'); return m <= w ? m+1440 : m };
@@ -1394,20 +1400,52 @@ V.progress = () => {
   return `<div class="hd"><div class="toprow" style="min-height:0"><div class="big">progress<span class="dot">.</span></div><button class="circ" data-act="lib" aria-label="add a habit">${I.plus}</button></div>${rule()}
     <div class="onenum"><b>${act30}</b><span>day${since>1?'s':''} maxxing in the last ${since}</span></div>
     <div class="seg" style="margin-top:12px">${['week','month','year'].map(k=>`<button class="pill ${progTab===k?'on':''}" data-act="pTab" data-arg="${k}">${k}</button>`).join('')}</div></div>
-  <div class="wrap">${hs.length?body:`<div class="card" style="text-align:center;padding:22px"><b>no habits yet</b><div class="muted" style="font-size:13px;margin-top:4px">add one and your progress shows up here.</div><button class="btn" data-act="lib" style="margin-top:12px">add a habit</button></div>`}</div>`;
+  <div class="wrap">${chalCards(true)}${hs.length?body:`<div class="card" style="text-align:center;padding:22px"><b>no habits yet</b><div class="muted" style="font-size:13px;margin-top:4px">add one and your progress shows up here.</div><button class="btn" data-act="lib" style="margin-top:12px">add a habit</button></div>`}</div>`;
 };
 function wSquare(list, act){ list = list.slice(0,4); return `<div class="w2 sq">${list.map(h=>{ const pct = h.goal>1 ? Math.min(1,h.count/h.goal) : (h.done?1:0); return `<button class="wcell ${h.done?'on':''}" data-act="${act}" data-arg="${esc(h.id)}" aria-label="${esc(h.name)}"><span class="wring" style="--p:${pct}"></span>${hIcon(h.name)}</button>` }).join('')}${'<span class="wcell empty"></span>'.repeat(4-list.length)}</div>` }
 function wRect(list, act){ list = list.slice(0,4); return `<div class="w2 rc">${list.map(h=>`<button class="wpill ${h.done?'on':''}" data-act="${act}" data-arg="${esc(h.id)}">${hIcon(h.name)}<span>${esc(String(h.name).toLowerCase().replace(/,.*$/,'').slice(0,14))}</span></button>`).join('')}${'<span class="wpill empty"></span>'.repeat(4-list.length)}</div>` }
 const DEMO_H = () => [{id:'d0',name:'Take meds',goal:1,count:1,done:true},{id:'d1',name:'Workout',goal:1,count:0,done:false},{id:'d2',name:'Drink water',goal:1,count:0,done:false},{id:'d3',name:'Read',goal:1,count:0,done:false}];
 function libFor(k){ const L = LIB[k]||[]; return isTeen() ? L.filter(r=>!/alcohol|smoking|weight|caffeine|vitamin|supplement/i.test(r[1])) : L }
+const CHALS = [
+ {k:'nosugar', name:'30 days no sugar', days:30, blurb:'no sweets, sodas or sugary snacks', rule:'tick it every night once you stayed clean. one slip? tomorrow is a fresh tick, the grid just shows the gap.', h:{name:'No sugar', type:'break', goal:1, unit:''}},
+ {k:'move', name:'30 days of moving', days:30, blurb:'30 minutes of movement, every day', rule:'walk, run, gym, sport, dance. anything that gets you moving counts. log the minutes.', h:{name:'Move 30 min', type:'build', goal:30, unit:'min'}},
+ {k:'junk', name:'30 days no junk food', days:30, blurb:'cook or choose real food', rule:'no fast food, chips or packaged snacks. tick it each night you stayed clean.', h:{name:'No junk food', type:'break', goal:1, unit:''}},
+ {k:'read', name:'21 days of reading', days:21, blurb:'20 pages a day', rule:'any book you like. log your pages and let it stack.', h:{name:'Read', type:'build', goal:20, unit:'pages'}},
+ {k:'journal', name:'21 days of journaling', days:21, blurb:'one honest entry a day', rule:'a few lines is enough. tap it, write, save.', h:{name:'Journal', type:'build', goal:1, unit:''}},
+ {k:'scroll', name:'14 days no scrolling before noon', days:14, blurb:'own your mornings', rule:'no social feeds until midday. tick it once noon passes and you held the line.', h:{name:'No scrolling before noon', type:'break', goal:1, unit:''}},
+ {k:'steps', name:'14 days of 8,000 steps', days:14, blurb:'walk your way to a better you', rule:'log your steps each day. 8,000 completes the day.', h:{name:'Walk', type:'build', goal:8000, unit:'steps'}},
+ {k:'calm', name:'10 days of calm', days:10, blurb:'meditate 10 minutes a day', rule:'sit, breathe, let it settle. log the minutes.', h:{name:'Meditate', type:'build', goal:10, unit:'min'}},
+ {k:'water', name:'7 day water reset', days:7, blurb:'8 glasses a day for a week', rule:'tap a glass each time you drink. 8 completes the day.', h:{name:'Drink water', type:'build', goal:8, unit:'glasses'}},
+ {k:'meals', name:'7 days phone-free meals', days:7, blurb:'eat without a screen', rule:'phone away at every meal. tick it at the end of the day.', h:{name:'Phone-free meals', type:'build', goal:1, unit:''}}
+];
+const chalDef = k => CHALS.find(c=>c.k===k);
+function chalList(){ S.chal = (S.chal||[]).filter(c=>chalDef(c.k) && S.habits.some(h=>h.id===c.hid)); return S.chal }
+function chalProg(c){ const ds = daysSince(c.start), hist = S.hist||{}; let ticked = 0, grid = [];
+  for (let i = 0; i < c.days; i++) { const o = i - ds, v = (hist[iso(o)]||{})[c.hid]; const on = v>=1; if (on) ticked++; grid.push(o>0 ? 'future' : on ? 'on' : o===0 ? 'today' : 'miss') }
+  return {ticked, grid, day: Math.min(c.days, ds+1), over: ds >= c.days, left: Math.max(0, c.days - ds - 1)} }
+function chalCheck(){ chalList().forEach(c=>{ const g = chalProg(c); if (!c.done && g.ticked >= c.days) { c.done = true; c.doneAt = iso(0); confetti(120); buddyReact('clap'); const d = chalDef(c.k); toast(d.name.toLowerCase()+' complete'); shareWin('challenge done', d.name.toLowerCase(), `${c.days} days, finished.`, 'flame'); save() } }) }
+function chalCards(all){ const L = chalList().filter(c=>all || !c.done); if (!L.length) return '';
+  return L.map(c=>{ const d = chalDef(c.k), g = chalProg(c), h = S.habits.find(x=>x.id===c.hid), todayDone = g.grid.some((s,i)=>s==='on' && i===Math.min(c.days-1, daysSince(c.start))) ;
+    const status = c.done ? 'complete' : g.over ? `ended · ${g.ticked} of ${c.days}` : `day ${g.day} of ${c.days}`;
+    return `<button class="card chalcard" data-act="chalOpen" data-arg="${c.k}"><div style="display:flex;align-items:center;gap:10px"><span class="hemo" style="width:26px">${hIcon(d.h.name)}</span><div style="flex:1;min-width:0"><div class="kick" style="color:var(--muted)">challenge · ${status}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${esc(d.name.toLowerCase())}</div></div><span class="cnum">${g.ticked}<small>/${c.days}</small></span></div><div class="cbar"><i style="width:${Math.round(g.ticked/c.days*100)}%"></i></div></button>` }).join('') }
+function chalLibBody(){ const act = new Set(chalList().filter(c=>!c.done).map(c=>c.k));
+  return `<div class="muted" style="font-size:12px;margin:2px 0 6px">pick one and commit. we add the habit and track every day.</div>` + CHALS.map(d=>`<button class="lrow" data-act="chalOpen" data-arg="${d.k}"><span class="hemo">${hIcon(d.h.name)}</span><span style="flex:1"><b>${esc(d.name.toLowerCase())}</b><i>${esc(d.blurb)}</i></span><span class="ladd ${act.has(d.k)?'on':''}">${act.has(d.k)?I.tick:I.plus}</span></button>`).join('') }
+function chalSheet(k){ const d = chalDef(k), c = chalList().find(x=>x.k===k), g = c ? chalProg(c) : null;
+  const grid = (g ? g.grid : Array.from({length:d.days},()=>'future')).map((s,i)=>`<i class="cd ${s}"></i>`).join('');
+  return `<div class="big" style="font-size:30px;line-height:1.05">${esc(d.name.toLowerCase())}<span class="dot">.</span></div>
+  <div class="muted" style="font-size:14px;margin-top:6px">${esc(d.blurb)}</div>
+  ${c ? `<div class="onenum" style="margin-top:14px"><b>${g.ticked}</b><span>of ${c.days} days${c.done?' · complete':g.over?' · ended':' · day '+g.day}</span></div>` : `<div class="onenum" style="margin-top:14px"><b>${d.days}</b><span>days. one tick a day.</span></div>`}
+  <div class="cgrid">${grid}</div>
+  <div class="card" style="margin-top:14px"><div class="lbl"><span>how it works</span><span></span></div><div style="font-size:14px;line-height:1.45;margin-top:6px">${esc(d.rule)}</div><div class="muted" style="font-size:12px;margin-top:10px">adds “${esc(d.h.name.toLowerCase())}” to your day. miss a day and you just keep going.</div></div>
+  <div style="display:flex;gap:8px;margin-top:14px">${c && !c.done && !g.over ? `<button class="btn ghost" data-act="chalLeave" data-arg="${c.id}" style="flex:1;height:54px">leave challenge</button>` : `<button class="btn" data-act="chalStart" data-arg="${d.k}" style="flex:1;height:54px">${c ? 'start again' : 'start challenge'}</button>`}</div>` }
 const tfield = (val, cb) => `<span class="tfield ${val?'':'off'}"><input id="ad-t" class="field" type="time" value="${val||''}" onchange="${cb}">${val?'':'<em>time off</em>'}</span>`;
 const XXLOGO = `<svg class="xxlogo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 3.5L20.5 20.5M20.5 3.5L3.5 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M8.6 8.6L15.4 15.4M15.4 8.6L8.6 15.4" style="stroke:var(--red)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`;
 function libSheet(){ const have = new Set(S.habits.map(h=>h.name));
-  const tabs = ['popular','health','fitness','mind','quit','packs'];
-  const body = libTab==='packs' ? `<div class="packs">${PACKS.map((pk,i)=>[pk,i]).filter(([pk])=>!(isTeen() && /body max|strength max|money max/.test(pk[1]))).map(([[e,t,s,list],i])=>`<button class="pack" data-act="addPack" data-arg="${i}"><span class="pe">${hIcon(list[0])}</span><b>${t}</b><i>${s}</i><span class="muted" style="font-size:10px;margin-top:4px">${list.length} habits</span></button>`).join('')}</div>`
+  const tabs = ['popular','challenges','health','fitness','mind','quit','packs'];
+  const body = libTab==='challenges' ? chalLibBody() : libTab==='packs' ? `<div class="packs">${PACKS.map((pk,i)=>[pk,i]).filter(([pk])=>!(isTeen() && /body max|strength max|money max/.test(pk[1]))).map(([[e,t,s,list],i])=>`<button class="pack" data-act="addPack" data-arg="${i}"><span class="pe">${hIcon(list[0])}</span><b>${t}</b><i>${s}</i><span class="muted" style="font-size:10px;margin-top:4px">${list.length} habits</span></button>`).join('')}</div>`
     : libFor(libTab).map(([e,n,g,u])=>`<button class="lrow" data-act="tpl" data-arg="${esc(libTab+'|'+n)}"><span class="hemo">${hIcon(n)}</span><span style="flex:1"><b>${esc(n)}</b>${g>1?`<i>${N(g)} ${esc(u)} a day</i>`:''}</span><span class="ladd ${have.has(n)?'on':''}">${have.has(n)?I.tick:I.plus}</span></button>`).join('');
   return `<div class="big" style="font-size:34px">new habit<span class="dot">.</span></div>
-    <div class="ltabs">${tabs.map(k=>`<button class="pill ${libTab===k?'on':''}" data-act="libTab" data-arg="${k}">${k==='packs'?'max packs':LIBN[k].replace(/^\S+ /,'')}</button>`).join('')}</div>
+    <div class="ltabs">${tabs.map(k=>`<button class="pill ${libTab===k?'on':''}" data-act="libTab" data-arg="${k}">${k==='packs'?'max packs':k==='challenges'?'challenges':LIBN[k].replace(/^\S+ /,'')}</button>`).join('')}</div>
     <div class="muted" style="font-size:12px;margin-top:10px">pick a starting point. make it yours.</div>
     <div id="libbody" style="margin-top:4px">${body}</div>
     <div class="xxfloat"><button data-act="customHabit" aria-label="custom habit">${XXLOGO}<span>custom habit</span></button></div>` }
@@ -1489,6 +1527,7 @@ V.today = () => {
   <div class="wrap">
     ${dp==='late'||dp==='night'?`<div class="card dark"><div class="kick">${dp==='night'?'it’s late':'wind-down time'}</div><div style="font-size:17px;font-weight:800;margin-top:4px">${dp==='night'?'sleep is how you max tomorrow. phone down.':'screens off soon. bed at '+fmt(S.sleepAt).toLowerCase()+'.'}</div></div>`:''}
     <div class="card deeline"><span class="deeav">${charSVG(me(),{crop:'head'})}</span><div style="flex:1;min-width:0"><div class="kick" style="color:var(--muted)">${esc(me().name.toLowerCase())}</div><div style="font-size:14px;font-weight:700;line-height:1.35;margin-top:2px">${S.setup===1?'psst. i can be maxxed too. gimme a high five.':esc(insight())}</div></div>${S.setup===1?`<button class="btn sm" data-act="hi5Setup">✋</button>`:''}</div>
+    ${chalCards()}
     <div class="card" style="padding:6px 14px 4px">
       ${L.timed.length?`<div class="lbl" style="margin-top:8px"><span>at a time</span><span>${L.timed.filter(x=>x.done).length} of ${L.timed.length}</span></div>${L.timed.map(itemRow).join('')}`:''}
       ${L.any.length?`<div class="lbl" style="margin-top:12px"><span>any time today</span><span>${L.any.filter(x=>x.done).length} of ${L.any.length}</span></div>${L.any.map(itemRow).join('')}`:''}
@@ -2032,6 +2071,11 @@ const A = {
     save(); closeSheet(); const h = S.habits.find(x=>x.id===j.hid);
     if (h && !h.done) { window.__jsave = true; try { A.habit(h.id) } finally { window.__jsave = false } } else render(true); toast(j.id ? 'saved' : 'entry saved') },
   sleepTog: () => { S.sleepOn = !S.sleepOn; if (S.sleepOn && !S.sleepAt) S.sleepAt = '22:30'; save(); closeSheet(); render(true); toast(S.sleepOn ? 'sleep help on' : 'sleep help off') },
+  chalOpen: k => { closeSheet(); setTimeout(()=>openSheet(chalSheet(k)), 60) },
+  chalStart: k => { const d = chalDef(k); S.chal = chalList().filter(c=>c.k!==k); let h = S.habits.find(x=>x.name.toLowerCase()===d.h.name.toLowerCase()), made = false;
+    if (!h) { h = hNorm({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:d.h.name, goal:d.h.goal, unit:d.h.unit, count:0, type:d.h.type, group:d.h.type==='break'?'quit':'mine', meta:'', notes:{}}); S.habits.push(h); made = true }
+    S.chal.push({id:'c'+Date.now().toString(36), k, start:iso(0), days:d.days, hid:h.id, made}); hRecord(); save(); closeSheet(); if (route!=='today') go('today'); else render(true); confetti(50); buddyReact('hi5'); toast(d.name.toLowerCase()+' started') },
+  chalLeave: id => { const c = (S.chal||[]).find(x=>x.id===id); if (!c) return; S.chal = S.chal.filter(x=>x.id!==id); if (c.made) S.habits = S.habits.filter(h=>h.id!==c.hid); hRecord(); save(); closeSheet(); render(true); toast('left the challenge') },
   hStep: arg => { const [id, v] = arg.split('|'), h = S.habits.find(x=>x.id===id); if (!h) return; const was = h.done;
     h.count = v==='reset' ? 0 : v==='full' ? h.goal : Math.max(0, Math.min(h.goal*3, h.count + +v)); hNorm(h); hRecord();
     if (h.done && !was) { earn(2, h.name); addXP(40); addBond(15); setTimeout(buddyReact, 300) } if (!h.done && was) S.dros = Math.max(0, S.dros-2);
