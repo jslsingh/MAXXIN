@@ -264,6 +264,15 @@ body:not(.dm) #app{--top:#fff;--g1:11%;--g2:6%;--g3:14%}
 .wslide{position:relative;height:4px;border-radius:4px;background:#E6E6E6;margin:8px 0 4px}.wslide i{display:block;height:100%;border-radius:4px;background:#111}.wslide em{position:absolute;top:50%;width:14px;height:14px;border-radius:14px;background:#111;transform:translate(-50%,-50%)}
 .wgo{width:30px;height:30px;border-radius:30px;background:var(--red);color:#111;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
 .wbatt{height:30px;border-radius:9px;border:2px solid #fff;padding:3px;margin-top:8px}.wbatt i{display:block;height:100%;border-radius:5px;background:var(--red)}
+.dows{display:flex;gap:6px;margin-top:8px}.dows button{flex:1;height:38px;border-radius:38px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:800 13px var(--font)}
+.dows button.on{background:linear-gradient(145deg,var(--red),color-mix(in srgb,var(--red) 72%,#000));color:var(--onacc);border-color:transparent}
+.fzcard{display:flex;gap:12px;align-items:center;margin-top:12px}.fzi{font-size:22px;width:40px;height:40px;border-radius:40px;background:color-mix(in srgb,#7FC8FF 18%,transparent);display:flex;align-items:center;justify-content:center}
+.ins{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.ins:first-of-type{border-top:none}.ins>span:first-child{width:30px;height:30px;border-radius:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red);font-weight:900}
+.ins b{display:block;font-size:14px}.ins i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.fire{margin-top:12px}.wslide.dk{background:var(--line)}.wslide.dk i,.wslide.dk em{background:var(--ink)}
+.firebtns{display:flex;margin-top:12px}.firebtns button{flex:1;background:none;border:none;font:800 13px var(--font);color:var(--ink);padding:8px 0}.firebtns button.on{color:var(--muted)}.firebtns button.acc{color:var(--red)}
+.wcal .wday.frz{background:#123044;color:#7FC8FF}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .tfield{position:relative;display:inline-block}.tfield input{width:150px;height:36px}
 .tfield.off input{opacity:.45;border-style:dashed}
 .tfield em{position:absolute;inset:1px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.3px;color:var(--muted);background:var(--card);border-radius:inherit;pointer-events:none}
@@ -953,7 +962,8 @@ if (!S || S.v !== 6) S = DEF();
   S.posts = (S.posts||[]).filter(p=>p.kind!=='photo'); if (S.own && S.own.acc) S.own.acc = S.own.acc.filter(a=>ACC[a]) } catch(e){} })();
 let warnedFull = false;
 function widgetPush(){ try { const mh = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.drops; if (!mh || !S.habits) return;
-  mh.postMessage(JSON.stringify({day:iso(0), streak:S.streak||0, accent:(ACCENTS[S.accent]||'#F2B705'), dark:S.mode!=='light', habits:S.habits.map(h=>({id:h.id, name:String(h.name).toLowerCase(), count:h.count||0, goal:h.goal||1, unit:h.unit||'', isBreak:h.type==='break', kind:kindOf(h), step:kindOf(h)==='count'?stepOf(h):1}))})) } catch(e){} }
+  mh.postMessage(JSON.stringify({day:iso(0), streak:S.streak||0, accent:(ACCENTS[S.accent]||'#F2B705'), dark:S.mode!=='light', ...(()=>{ const pre = iso(0).slice(0,7), H = S.hist||{}, nx = (nextUp()||{}).next, wk = Array.from({length:7},(_,i)=>dayPct(iso(-i))).filter(v=>v!=null), ch = (typeof chalList==='function' ? chalList().filter(c=>!c.done) : [])[0], g = ch ? chalProg(ch) : null;
+    return {active:Object.keys(H).filter(k=>k.startsWith(pre) && Object.values(H[k]).some(v=>v>=1)), frozen:Object.keys(S.frozen||{}), nextTitle:nx?String(nx.title).toLowerCase():null, nextTime:nx?nx.t:null, weekPct:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length*100):null, chalName:ch?chalDef(ch.k).name.toLowerCase():null, chalDay:g?g.day:null, chalGoal:ch?ch.days:null, freezes:S.freezes==null?2:S.freezes} })(), habits:S.habits.filter(h=>due(h)).map(h=>({id:h.id, name:String(h.name).toLowerCase(), count:h.count||0, goal:h.goal||1, unit:h.unit||'', isBreak:h.type==='break', kind:kindOf(h), step:kindOf(h)==='count'?stepOf(h):1}))})) } catch(e){} }
 window.dropsWidgetSync = p => { try { let n = 0; for (const id in p) { const h = (S.habits||[]).find(x=>x.id===id); if (!h) continue; const was = h.done; h.count = +p[id]; hNorm(h); if (h.done && !was) { S.dros += 2; addXP(40); n++ } } hRecord(); save(); render(true); if (n) toast(`${n} ticked from your widget`) } catch(e){} };
 const save = () => { widgetPush(); try { localStorage.setItem('drops-v6', JSON.stringify(S)) } catch(e) { if (!warnedFull) { warnedFull = true; setTimeout(()=>toast('Storage full on this device. Delete a few voice notes.'), 50) } } };
 
@@ -1301,6 +1311,7 @@ V.feed = () => {
   </div>
   <div class="wrap" style="padding-bottom:0">
     <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px"><div style="display:flex">${['me',...ids].slice(0,6).map((id,i)=>`<span style="margin-left:${i?-10:0}px;opacity:${id==='me'?(S.postedToday?1:.35):(PEOPLE[id].dropped?1:.35)};position:relative">${cav(id,34,'box-shadow:0 0 0 2.5px var(--card)')}</span>`).join('')}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">${ids.filter(i=>PEOPLE[i].dropped).length + (S.postedToday?1:0)} of ${ids.length+1} maxxed today</div><div class="muted" style="font-size:11px">wins and thoughts only. no photos, no videos.</div></div></div>
+    ${fireCard(ids)}
   </div>
   <div class="wrap feedwrap" style="padding-top:8px">
     ${ids.length?'':`<div class="card" style="text-align:center;padding:22px 18px"><div style="font-size:17px;font-weight:800">your circle is empty</div><div class="muted" style="font-size:13px;margin-top:4px;line-height:1.4">maxxing hits different with a crew. invite the few who push you. only they see your posts.</div><button class="btn" data-act="invite" style="margin-top:14px">invite someone</button><button class="btn ghost sm" data-act="demoCircle" style="margin-top:10px">see how it looks with friends</button></div>`}
@@ -1378,7 +1389,7 @@ function milestone(was){ if (!S.comp) return; const st = S.streak||0;
   if (st > (was||0) && MS.includes(st) && S.lastMs !== st) { S.lastMs = st; shareWin(`${st}-day max streak`, `${st} days straight`, `${st} days of maxxing, no breaks.`, 'flame') }
   const today = iso(0); if (S.habits.length>=2 && S.habits.every(h=>kindOf(h)==='limit' ? !h.over : h.done) && S.perfectShared !== today) { S.perfectShared = today; shareWin('day maxed', 'every rep done', `${S.habits.length} of ${S.habits.length} today. fully maxed.`, 'star') }
   S.habits.forEach(h=>{ const hs = hStreak(h.id); if ([7,21,30,66,100].includes(hs) && (h.ms||0) < hs) { h.ms = hs; shareWin(`${hs} days of`, String(h.name).toLowerCase(), `${hs} days of ${String(h.name).toLowerCase()} in a row.`, 'repeat') } }) }
-function hRecord(){ S.hist = S.hist || {}; setTimeout(()=>{ const was = S.streak; S.streak = calcStreak(); milestone(was); chalCheck() }, 0); const d = S.hist[iso(0)] = {}; S.habits.forEach(h => d[h.id] = kindOf(h)==='limit' ? (h.count<=h.goal ? 1 : 0) : h.goal>1 ? Math.min(1, h.count/h.goal) : (h.done?1:0)) }
+function hRecord(){ S.hist = S.hist || {}; setTimeout(()=>{ const was = S.streak; S.streak = calcStreak(); milestone(was); chalCheck(); if (S.freezes == null) S.freezes = 2; if (S.streak && S.streak % 7 === 0 && S.streak > (S.fzAt||0)) { S.fzAt = S.streak; if (S.freezes < 3) { S.freezes++; toast('streak freeze earned. you have '+S.freezes) } save() } }, 0); const d = S.hist[iso(0)] = {}; S.habits.filter(h=>due(h)).forEach(h => d[h.id] = kindOf(h)==='limit' ? (h.count<=h.goal ? 1 : 0) : h.goal>1 ? Math.min(1, h.count/h.goal) : (h.done?1:0)) }
 const nowM = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes() };
 const wakeM0 = () => toM(S.wakeAt||'07:00');
 const sleepM = () => { const w = wakeM0(), m = toM(S.sleepAt||'22:30'); return m <= w ? m+1440 : m };
@@ -1386,14 +1397,17 @@ const rel = t => { const w = wakeM0(), m = typeof t==='number' ? t : toM(t); ret
 const nowRel = () => rel(nowM()), sleepRel = () => sleepM() - wakeM0();
 const wakeM = () => toM(S.wakeAt||'07:00');
 const daysSince = k => { if (!k) return 0; const [y,m,d] = k.split('-').map(Number); const n = new Date(); return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(y,m-1,d)) / 864e5) };
-function calcStreak(){ let st = 0; const h = S.hist||{}; for (let o = 0; o < 800; o++) { const d = h[iso(-o)], any = d && Object.values(d).some(v=>v>=1); if (any) st++; else if (o===0) continue; else break } return st }
+function calcStreak(){ let st = 0; const h = S.hist||{}, fz = S.frozen||{}; for (let o = 0; o < 800; o++) { const k = iso(-o), d = h[k], any = (d && Object.values(d).some(v=>v>=1)) || fz[k]; if (any) st++; else if (o===0) continue; else break } return st }
 const obSleep = () => { if (OB.sleepOn === '1') return true; if (OB.sleepOn === '0') return false; return [...(OB.first||[]), ...(OB.lacks||[])].some(x=>/sleep|wake/i.test(x)) };
 function daypart(){ const r = nowRel(), sr = sleepRel(), h = nowM()/60; if (S.sleepOn) { if (r >= sr) return 'night'; if (r >= sr-90) return 'late' } if (h >= 5 && h < 12) return 'morning'; if (h >= 12 && h < 17) return 'afternoon'; return 'evening' }
 function autoWake(){ const w = (S.plan||[]).find(p=>p.daily && p.tag==='ROUTINE' && /^wake up/i.test(p.title)); if (w && !w.done && nowRel() < sleepRel() && w.woke!==iso(0)) { w.done = true; w.woke = iso(0); w.sub = nowRel() > 90 && nowRel() < 600 ? 'opened maxxin late today · tomorrow, earlier' : 'opened maxxin · you’re up' } }
 const planOn = k => (S.plan||[]).filter(p => p.daily || (p.date||iso(0)) === k);
 const planToday = () => planOn(iso(0));
 function nextUp(){ autoWake(); const m = nowRel(), open = [...planToday(), ...S.habits.filter(h=>h.t).map(h=>({id:h.id,t:h.t,title:h.name,done:h.done,_h:1}))].filter(p=>!p.done).sort((a,b)=>rel(a.t)-rel(b.t)); const up = open.find(p=>rel(p.t) >= m-20); const late = open.filter(p=>rel(p.t) < m-20 && !(S.start===iso(0) && rel(p.t) < rel(S.startM||0))); return {next: up || null, overdue: late} }
-function rollover(){ S.hist = S.hist || {}; const t = iso(0); if (S.hday && S.hday !== t) { S.habits.forEach(h=>{ h.count = 0; h.done = false });
+function useFreeze(){ if (S.freezes == null) S.freezes = 2; S.frozen = S.frozen || {}; const y = iso(-1), d = (S.hist||{})[y];
+  const kept = d && Object.values(d).some(v=>v>=1), before = (()=>{ let st = 0; for (let o = 2; o < 800; o++) { const k = iso(-o), x = (S.hist||{})[k]; if ((x && Object.values(x).some(v=>v>=1)) || S.frozen[k]) st++; else break } return st })();
+  if (!kept && !S.frozen[y] && before >= 2 && S.freezes > 0) { S.freezes--; S.frozen[y] = true; S.freezeNote = iso(0) } }
+function rollover(){ S.hist = S.hist || {}; const t = iso(0); if (S.hday && S.hday !== t) { try { useFreeze() } catch(e){} S.habits.forEach(h=>{ h.count = 0; h.done = false });
     const old = iso(-14); S.plan = (S.plan||[]).map(p => p.daily ? {...p, done:false} : (!p.done && (p.date||'') < t ? {...p, date:t, carried:true} : p)).filter(p => p.daily || (p.date||t) >= old);
     S.postedToday = false; S.focusDone = 0; if (!S.fresh || S.health) { S.steps = 0; S.kcal = 0 } }
   S.hday = t; if (!S.start) S.start = iso(-(Math.max(1,S.streak||1)-1)); S.habits.forEach(hNorm); hRecord(); S.streak = calcStreak() }
@@ -1442,7 +1456,7 @@ V.progress = () => {
   return `<div class="hd"><div class="toprow" style="min-height:0"><div class="big">progress<span class="dot">.</span></div><button class="circ" data-act="lib" aria-label="add a habit">${I.plus}</button></div>${rule()}
     <div class="onenum"><b>${act30}</b><span>day${since>1?'s':''} maxxing in the last ${since}</span></div>
     <div class="seg" style="margin-top:12px">${['week','month','year'].map(k=>`<button class="pill ${progTab===k?'on':''}" data-act="pTab" data-arg="${k}">${k}</button>`).join('')}</div></div>
-  <div class="wrap">${chalCards(true)}${hs.length?body:`<div class="card" style="text-align:center;padding:22px"><b>no habits yet</b><div class="muted" style="font-size:13px;margin-top:4px">add one and your progress shows up here.</div><button class="btn" data-act="lib" style="margin-top:12px">add a habit</button></div>`}</div>`;
+  <div class="wrap">${insightCard()}${chalCards(true)}${hs.length?body:`<div class="card" style="text-align:center;padding:22px"><b>no habits yet</b><div class="muted" style="font-size:13px;margin-top:4px">add one and your progress shows up here.</div><button class="btn" data-act="lib" style="margin-top:12px">add a habit</button></div>`}</div>`;
 };
 function wSquare(list, act){ list = list.slice(0,4); return `<div class="w2 sq">${list.map(h=>{ const pct = h.goal>1 ? Math.min(1,h.count/h.goal) : (h.done?1:0); return `<button class="wcell ${h.done?'on':''}" data-act="${act}" data-arg="${esc(h.id)}" aria-label="${esc(h.name)}"><span class="wring" style="--p:${pct}"></span>${hIcon(h.name)}</button>` }).join('')}${'<span class="wcell empty"></span>'.repeat(4-list.length)}</div>` }
 function wRect(list, act){ list = list.slice(0,4); return `<div class="w2 rc">${list.map(h=>`<button class="wpill ${h.done?'on':''}" data-act="${act}" data-arg="${esc(h.id)}">${hIcon(h.name)}<span>${esc(String(h.name).toLowerCase().replace(/,.*$/,'').slice(0,14))}</span></button>`).join('')}${'<span class="wpill empty"></span>'.repeat(4-list.length)}</div>` }
@@ -1470,6 +1484,24 @@ function chalCards(all){ const L = chalList().filter(c=>all || !c.done); if (!L.
   return L.map(c=>{ const d = chalDef(c.k), g = chalProg(c), h = S.habits.find(x=>x.id===c.hid), todayDone = g.grid.some((s,i)=>s==='on' && i===Math.min(c.days-1, daysSince(c.start))) ;
     const status = c.done ? 'complete' : g.over ? `ended · ${g.ticked} of ${c.days}` : `day ${g.day} of ${c.days}`;
     return `<button class="card chalcard" data-act="chalOpen" data-arg="${c.k}"><div style="display:flex;align-items:center;gap:10px"><span class="hemo" style="width:26px">${hIcon(d.h.name)}</span><div style="flex:1;min-width:0"><div class="kick" style="color:var(--muted)">challenge · ${status}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${esc(d.name.toLowerCase())}</div></div><span class="cnum">${g.ticked}<small>/${c.days}</small></span></div><div class="cbar"><i style="width:${Math.round(g.ticked/c.days*100)}%"></i></div></button>` }).join('') }
+function insightCard(){ const H = S.hist||{}, days = Array.from({length:28},(_,i)=>iso(-i-1)).filter(k=>H[k] && Object.keys(H[k]).length);
+  const fz = `<div class="ins"><span>❄</span><span><b>${(n=>n+' streak freeze'+(n===1?'':'s'))(S.freezes==null?2:S.freezes)}</b><i>a missed day uses one automatically. earn one every 7-day streak. max 3.</i></span></div>`;
+  if (days.length < 5) return `<div class="card"><div class="lbl"><span>insights</span><span></span></div>${fz}<div class="muted" style="font-size:13px;margin-top:10px">log ${5-days.length} more day${5-days.length===1?'':'s'} and patterns show up here.</div></div>`;
+  const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0, dayAvg = k => avg(Object.values(H[k]));
+  const byDow = [0,1,2,3,4,5,6].map(d=>avg(days.filter(k=>dowOf(k)===d).map(dayAvg))), seen = [0,1,2,3,4,5,6].filter(d=>days.some(k=>dowOf(k)===d));
+  const best = seen.reduce((a,b)=>byDow[b]>byDow[a]?b:a, seen[0]), worst = seen.reduce((a,b)=>byDow[b]<byDow[a]?b:a, seen[0]);
+  const hab = S.habits.map(h=>{ const v = days.filter(k=>H[k][h.id]!=null).map(k=>H[k][h.id]); return {h, r: avg(v), n: v.length} }).filter(x=>x.n>=3).sort((a,b)=>b.r-a.r);
+  const nm = ['sundays','mondays','tuesdays','wednesdays','thursdays','fridays','saturdays'], row = (ic,t,s) => `<div class="ins"><span>${ic}</span><span><b>${t}</b><i>${s}</i></span></div>`;
+  return `<div class="card"><div class="lbl"><span>insights</span><span>last 4 weeks</span></div>
+    ${row('↑', `${nm[best]} are your strongest`, `${Math.round(byDow[best]*100)}% of habits done on average`)}
+    ${best!==worst?row('↓', `${nm[worst]} slip the most`, `${Math.round(byDow[worst]*100)}% done. plan something small for them`):''}
+    ${hab[0]?row('★', `${esc(hab[0].h.name.toLowerCase())} is locked in`, `${Math.round(hab[0].r*100)}% of days`):''}
+    ${hab.length>1 && hab[hab.length-1].r < .6 ? row('!', `${esc(hab[hab.length-1].h.name.toLowerCase())} needs attention`, `${Math.round(hab[hab.length-1].r*100)}% of days. try a smaller goal`):''}
+    ${fz}</div>` }
+function fireCard(ids){ const id = (ids||[]).find(x=>PEOPLE[x]); if (!id) return ''; const P = PEOPLE[id], d = chalDef('move') || CHALS[0], day = 18 + (P.lvl||5), goal = 30 > day ? 30 : 60, st = (S.nudged||{})[id+iso(0)];
+  return `<div class="card fire"><div style="display:flex;align-items:center;gap:12px">${cav(id,44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${esc(P.name.toLowerCase())} is on fire</b><div class="muted" style="font-size:12px">${esc(d.name.toLowerCase())} · ${day} days</div></div><span class="wdot"></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:12px"><span>day ${day}</span><span>goal ${goal}</span></div><div class="wslide dk"><i style="width:${Math.round(day/goal*100)}%"></i><em style="left:${Math.round(day/goal*100)}%"></em></div>
+    <div class="firebtns"><button data-act="fireAct" data-arg="${id}|cheer" class="${st==='cheer'?'on':''}">${st==='cheer'?'cheered':'cheer'}</button><button data-act="fireAct" data-arg="${id}|nudge" class="${st==='nudge'?'on':''}">${st==='nudge'?'nudged':'nudge'}</button><button data-act="chalOpen" data-arg="${d.k}" class="acc">join</button></div></div>` }
 function chalLibBody(){ const act = new Set(chalList().filter(c=>!c.done).map(c=>c.k));
   return `<div class="muted" style="font-size:12px;margin:2px 0 6px">pick one and commit. we add the habit and track every day.</div>` + CHALS.map(d=>`<button class="lrow" data-act="chalOpen" data-arg="${d.k}"><span class="hemo">${hIcon(d.h.name)}</span><span style="flex:1"><b>${esc(d.name.toLowerCase())}</b><i>${esc(d.blurb)}</i></span><span class="ladd ${act.has(d.k)?'on':''}">${act.has(d.k)?I.tick:I.plus}</span></button>`).join('') }
 function chalSheet(k){ const d = chalDef(k), c = chalList().find(x=>x.k===k), g = c ? chalProg(c) : null;
@@ -1497,6 +1529,7 @@ function hSheet(h){ const k = iso(0), last7 = Array.from({length:7},(_,i)=>iso(i
     <div style="display:flex;gap:8px;justify-content:center;margin-top:6px"><button class="btn ghost sm" data-act="hStep" data-arg="${h.id}|reset">reset</button><button class="btn sm" data-act="hStep" data-arg="${h.id}|full">mark done</button></div>
     <div class="lbl" style="margin-top:18px"><span>last 7 days</span><span>${hStreak(h.id)} day streak</span></div>
     <div style="display:flex;gap:6px;margin-top:8px">${last7.map(d=>{ const v = ((S.hist||{})[d]||{})[h.id]; return `<i class="pc" style="flex:1;height:26px;${v>=1?'background:var(--red)':v>0?`background:color-mix(in srgb,var(--red) ${Math.round(v*100)}%,var(--line))`:''}"></i>` }).join('')}</div>
+    <div class="lbl" style="margin-top:18px"><span>repeat</span><span></span></div><div id="h-days">${daysPick(h.days,'hDays|'+h.id)}</div>
     <div class="lbl" style="margin-top:18px"><span>daily goal</span><span></span></div>
     ${trackOf(h)==='done'?`<div class="muted" style="font-size:13px;margin-top:6px">once a day. <button class="btn ghost sm" data-act="hTwice" data-arg="${h.id}">make it 2× a day</button></div>`:`<div class="wheelbox" style="margin-top:8px">${wheel('h-w', wheelVals(trackOf(h), h.unit), h.goal, trackOf(h)==='times'?'× a day':trackOf(h)==='min'?'min':h.unit)}</div><button class="btn ghost sm" data-act="hGoal" data-arg="${h.id}" style="margin-top:8px">save goal</button>`}
     <label class="lbl" for="hmemo" style="margin-top:18px">today’s note</label><textarea id="hmemo" class="field" maxlength="140" placeholder="how did it go?" style="margin-top:8px">${esc(h.notes[k]||'')}</textarea>
@@ -1521,7 +1554,7 @@ const HROWS = hs => hs.map(h=>`<div class="row"><button class="check ${h.done?'o
 
 const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1.2 3 2 3-.5-3 .5-6 .5-9z"/></svg>';
 function wGallery(hs){
-  const all = S.habits, done = all.filter(h=>h.done).length, tot = Math.max(1, all.length), pct = Math.round(done/tot*100);
+  const all = S.habits.filter(h=>due(h)), done = all.filter(h=>h.done).length, tot = Math.max(1, all.length), pct = Math.round(done/tot*100);
   const left = h => { const K = kindOf(h), r = Math.max(0, h.goal - h.count); return K==='limit' ? `${Math.max(0,h.goal-h.count)} left today` : K==='check' ? (h.done?'done':'not yet') : `${N(r)} ${K==='time'?'min':esc(h.unit)} left` };
   const prog = h => kindOf(h)==='limit' ? (h.count<=h.goal?1:0) : Math.min(1, h.count/Math.max(1,h.goal));
   const h0 = hs[0], h1 = hs[1] || hs[0];
@@ -1537,7 +1570,7 @@ function wGallery(hs){
   const t4 = h1 ? `<button class="wt k" data-act="wtick" data-arg="${h1.id}"><span class="wsm">habits</span><b class="wmid">${esc(h1.name.toLowerCase())}</b><span class="wacc">${left(h1)}</span><span class="wring2">${ring(prog(h1),52,6)}</span></button>` : '';
   // tile 5 · streak calendar
   const now = new Date(), dIn = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate(), today = now.getDate();
-  const cal = Array.from({length:dIn},(_,i)=>{ const d = i+1, k = iso(d-today), v = (S.hist||{})[k], ok = v && Object.values(v).some(x=>x>=1); return `<span class="wday ${d===today?'now':d>today?'fut':ok?'on':'miss'}">${d}</span>` }).join('');
+  const cal = Array.from({length:dIn},(_,i)=>{ const d = i+1, k = iso(d-today), v = (S.hist||{})[k], ok = v && Object.values(v).some(x=>x>=1), fz = (S.frozen||{})[k]; return `<span class="wday ${d===today?'now':d>today?'fut':ok?'on':fz?'frz':'miss'}">${d}</span>` }).join('');
   const t5 = `<div class="wt k wide tall"><span class="wtop"><b class="wbig" style="font-size:20px;line-height:1.05">habit<br>streak</b><span class="wchip">${now.toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toLowerCase()}</span></span><span class="wcal">${cal}</span></div>`;
   // tile 6 · challenge or next milestone
   const ch = (typeof chalList==='function' ? chalList().filter(c=>!c.done) : [])[0];
@@ -1578,15 +1611,23 @@ function weekView(){ const days = weekDays(0).map(isoOf), t = iso(0), me7 = days
   <div class="wrap"><div class="card"><div class="lbl"><span>you</span><span>${me7} of 7 days</span></div><div class="sdots">${days.map(k=>`<i class="${k<=t && (S.hist||{})[k] && Object.values(S.hist[k]).some(v=>v>=1)?'on':''} ${k===t?'td':''}"></i>`).join('')}</div></div>
   ${(S.vs||[]).filter(v=>daysSince(v.start)<7 && PEOPLE[v.who]).map(v=>{ const ks = Array.from({length:7},(_,i)=>{ const d = new Date(v.start+'T12:00'); d.setDate(d.getDate()+i); return isoOf(d) }), mine = ks.filter(k=>k<=t && (S.hist||{})[k] && Object.values(S.hist[k]).some(x=>x>=1)).length, theirs = Math.min(ks.filter(k=>k<=t).length, Math.round((PEOPLE[v.who].streak||3)%5)+ks.filter(k=>k<t).length-1 < 0 ? 0 : Math.min(ks.filter(k=>k<=t).length, (PEOPLE[v.who].streak||3)%4 + ks.filter(k=>k<t).length)); return `<div class="card dark"><div class="kick">week challenge · day ${daysSince(v.start)+1} of 7</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px"><div style="text-align:center">${cav('me',40)}<div style="font-size:28px;font-weight:900">${mine}</div></div><div class="muted" style="font-weight:800">vs</div><div style="text-align:center">${cav(v.who,40)}<div style="font-size:28px;font-weight:900">${theirs}</div></div></div><div class="muted" style="font-size:12px;text-align:center;margin-top:6px">days showed up · most days maxxing by sunday wins</div></div>` }).join('')}
   ${ppl.length?ppl.map(p=>`<div class="card" style="display:flex;align-items:center;gap:12px">${cav(p.id,36)}<div style="flex:1"><b style="font-size:14px">${esc(PEOPLE[p.id].name)}</b><div class="sdots" style="margin-top:6px">${days.map((k,i)=>`<i class="${i<p.n?'on':''}"></i>`).join('')}</div></div>${(S.vs||[]).some(v=>v.who===p.id && daysSince(v.start)<7)?'':`<button class="btn ghost sm" data-act="vsStart" data-arg="${p.id}">challenge</button>`}</div>`).join(''):`<div class="card" style="text-align:center;padding:22px"><b>it’s just you for now</b><div class="muted" style="font-size:13px;margin-top:4px">invite one or two people who keep you honest.</div><button class="btn" data-act="invite" style="margin-top:12px">invite someone</button></div>`}</div>` }
+const DOW = ['s','m','t','w','t','f','s'];
+const dowOf = k => new Date(k+'T00:00:00').getDay();
+const due = (h, k) => !h.days || !h.days.length || h.days.includes(dowOf(k||iso(0)));
+const schedTxt = d => !d || !d.length || d.length===7 ? 'every day' : d.join()==='1,2,3,4,5' ? 'weekdays' : d.join()==='0,6' ? 'weekends' : d.map(i=>['sun','mon','tue','wed','thu','fri','sat'][i]).join(' ');
+const daysPick = (cur, act) => { const sel = cur && cur.length ? cur : [0,1,2,3,4,5,6], preset = !cur||!cur.length||cur.length===7 ? 'all' : cur.join()==='1,2,3,4,5' ? 'wk' : cur.join()==='0,6' ? 'we' : 'own';
+  return `<div class="chips">${[['all','every day'],['wk','weekdays'],['we','weekends']].map(([k,l])=>`<button class="pill ${preset===k?'on':''}" data-act="${act}" data-arg="p|${k}">${l}</button>`).join('')}</div><div class="dows">${[1,2,3,4,5,6,0].map(i=>`<button class="${sel.includes(i)?'on':''}" data-act="${act}" data-arg="d|${i}" aria-label="${['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][i]}">${DOW[i]}</button>`).join('')}</div>` };
+const applyDays = (cur, arg) => { const [m,v] = arg.split('|'); if (m==='p') return v==='all' ? null : v==='wk' ? [1,2,3,4,5] : [0,6];
+  const s = new Set(cur && cur.length ? cur : [0,1,2,3,4,5,6]), i = +v; if (s.has(i)) { if (s.size>1) s.delete(i) } else s.add(i); const a = [...s].sort(); return a.length===7 ? null : a };
 function todayItems(){ const t = iso(0), nr = nowRel(), out = [];
   planToday().forEach(p=>out.push({k:'p', id:p.id, t:p.t, title:p.title, done:p.done, daily:p.daily, tag:p.tag, dur:p.dur, carried:p.carried}));
-  S.habits.forEach(h=>out.push({k:'h', id:h.id, t:h.t||null, title:h.name, done:h.done, h}));
+  S.habits.filter(h=>due(h)).forEach(h=>out.push({k:'h', id:h.id, t:h.t||null, title:h.name, done:h.done, h}));
   const timed = out.filter(x=>x.t).sort((a,b)=>rel(a.t)-rel(b.t)), any = out.filter(x=>!x.t);
   const next = timed.find(x=>!x.done && rel(x.t) >= nr-20);
   timed.forEach(x=>{ x.late = !x.done && rel(x.t) < nr-20 && !(S.start===t && rel(x.t) < rel(S.startM||0)); x.next = x===next });
   return {timed, any, next} }
 function itemRow(x){ const h = x.h, K = h ? kindOf(h) : '', part = h && h.goal>1 && K!=='time', pct = part ? Math.min(1,h.count/h.goal) : 0;
-  const meta = [x.t ? fmt(x.t).toLowerCase() : '', h ? (K==='limit' ? `${h.count} of ${h.goal} ${esc(h.unit.replace(' max',''))} max${h.over?' · over':''}` : K==='time' ? `${h.goal} min` : part ? `${N(h.count)}/${N(h.goal)} ${K==='check'?'times':esc(h.unit)}` : (h.type==='break'?'quit':'every day')) : (x.daily ? 'every day' : (x.dur ? durTxt(x.dur) : '')), x.carried?'from yesterday':'', x.late?'missed':''].filter(Boolean).join(' · ');
+  const meta = [x.t ? fmt(x.t).toLowerCase() : '', h ? (K==='limit' ? `${h.count} of ${h.goal} ${esc(h.unit.replace(' max',''))} max${h.over?' · over':''}` : K==='time' ? `${h.goal} min` : part ? `${N(h.count)}/${N(h.goal)} ${K==='check'?'times':esc(h.unit)}` : (h.type==='break'?'quit':schedTxt(h.days))) : (x.daily ? 'every day' : (x.dur ? durTxt(x.dur) : '')), x.carried?'from yesterday':'', x.late?'missed':''].filter(Boolean).join(' · ');
   const st = h ? hStreak(h.id) : 0;
   return `<div class="row trow ${x.next?'isnext':''} ${x.late?'islate':''}"><button class="check ${x.done?'on':''} ${part&&!x.done&&h.count?'part':''} ${K==='limit'?'log':''} ${h&&h.over?'over':''}" data-act="${h?'habit':'planDone'}" data-arg="${x.id}" aria-label="${K==='limit'?'log one':x.done?'undo':'done'}: ${esc(x.title)}">${K==='limit'?`<span style="font-size:13px;font-weight:900">${h.count}</span>`:x.done?I.tick:part?'<span style="font-size:15px;font-weight:900">+</span>':''}</button>
     <button class="hname" data-act="${h?'hOpen':'planEdit'}" data-arg="${x.id}"><span class="hemo">${h?hIcon(h.name):LI(TAG_IC[x.tag]||'list')}</span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700;${x.done?'color:var(--muted);text-decoration:line-through':''}">${esc(x.title.toLowerCase())}</span><span class="muted" style="font-size:12px">${meta}${st>1?` · ${st} days`:''}</span>${part&&K!=='limit'?`<span class="hbar"><i style="width:${pct*100}%"></i></span>`:''}</span></button></div>` }
@@ -1605,6 +1646,7 @@ V.today = () => {
   <div class="wrap">
     ${dp==='late'||dp==='night'?`<div class="card dark"><div class="kick">${dp==='night'?'it’s late':'wind-down time'}</div><div style="font-size:17px;font-weight:800;margin-top:4px">${dp==='night'?'sleep is how you max tomorrow. phone down.':'screens off soon. bed at '+fmt(S.sleepAt).toLowerCase()+'.'}</div></div>`:''}
     <div class="card deeline"><span class="deeav">${charSVG(me(),{crop:'head'})}</span><div style="flex:1;min-width:0"><div class="kick" style="color:var(--muted)">${esc(me().name.toLowerCase())}</div><div style="font-size:14px;font-weight:700;line-height:1.35;margin-top:2px">${S.setup===1?'psst. i can be maxxed too. gimme a high five.':esc(insight())}</div></div>${S.setup===1?`<button class="btn sm" data-act="hi5Setup">✋</button>`:''}</div>
+    ${S.freezeNote===iso(0)?`<div class="card fzcard"><span class="fzi">❄</span><div><b>a streak freeze saved yesterday</b><div class="muted" style="font-size:12px;margin-top:2px">${S.freezes} left · earn one every 7 days</div></div></div>`:''}
     ${chalCards()}
     <div class="card" style="padding:6px 14px 4px">
       ${L.timed.length?`<div class="lbl" style="margin-top:8px"><span>at a time</span><span>${L.timed.filter(x=>x.done).length} of ${L.timed.length}</span></div>${L.timed.map(itemRow).join('')}`:''}
@@ -1671,6 +1713,8 @@ function trackOf(h){ const K = kindOf(h); return K==='time' ? 'min' : K==='limit
 function adBody(){ const e = window.__ad;
   if (e.mode==='daily') return `
       <div class="seg2">${[['build','do it'],['break','quit it']].map(([k,l])=>`<button class="${e.type===k?'on':''}" data-act="adSet" data-arg="type|${k}">${l}</button>`).join('')}</div>
+      <div class="lbl"><span>repeat</span><span></span></div>
+      <div id="ad-days">${daysPick(e.days,'adDays')}</div>
       <div class="lbl"><span>track it by</span><span></span></div>
       ${(()=>{ const T = e.type==='break'?[['done','stayed clean'],['limit','daily limit']]:[['done','just done'],['times','times a day'],['min','minutes'],['count','a count']];
         const U = e.track==='count' ? ['glasses','pages','steps','km','cups','servings'] : e.track==='limit' ? ['cups','min'] : null;
@@ -2154,6 +2198,11 @@ const A = {
     if (!h) { h = hNorm({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:d.h.name, goal:d.h.goal, unit:d.h.unit, count:0, type:d.h.type, group:d.h.type==='break'?'quit':'mine', meta:'', notes:{}}); S.habits.push(h); made = true }
     S.chal.push({id:'c'+Date.now().toString(36), k, start:iso(0), days:d.days, hid:h.id, made}); hRecord(); save(); closeSheet(); if (route!=='today') go('today'); else render(true); confetti(50); buddyReact('hi5'); toast(d.name.toLowerCase()+' started') },
   chalLeave: id => { const c = (S.chal||[]).find(x=>x.id===id); if (!c) return; S.chal = S.chal.filter(x=>x.id!==id); if (c.made) S.habits = S.habits.filter(h=>h.id!==c.hid); hRecord(); save(); closeSheet(); render(true); toast('left the challenge') },
+  adDays: arg => { const e = window.__ad; e.days = applyDays(e.days, arg); $('#ad-days').innerHTML = daysPick(e.days,'adDays') },
+  hDays: arg => { const [id, ...rest] = arg.split('|'), h = S.habits.find(x=>x.id===id); if (!h) return; h.days = applyDays(h.days, rest.join('|')); if (!h.days) delete h.days; hRecord(); save(); const el = $('#h-days'); if (el) el.innerHTML = daysPick(h.days,'hDays|'+id); render(true) },
+  remTog: () => { S.remind = !S.remind; save(); if (S.remind && 'Notification' in window && Notification.permission==='default') { try { Notification.requestPermission() } catch(e){} } closeSheet(); toast(S.remind ? 'reminders on' : 'reminders off') },
+  exportData: () => { const b = new Blob([JSON.stringify(S,null,1)], {type:'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'maxxin-backup-'+iso(0)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() }, 500); toast('backup saved') },
+  fireAct: arg => { const [id, k] = arg.split('|'); S.nudged = S.nudged || {}; S.nudged[id+iso(0)] = k; save(); render(true); toast(k==='cheer' ? `you cheered ${PEOPLE[id].name.toLowerCase()} on` : `nudge sent to ${PEOPLE[id].name.toLowerCase()}`) },
   hStep: arg => { const [id, v] = arg.split('|'), h = S.habits.find(x=>x.id===id); if (!h) return; const was = h.done;
     h.count = v==='reset' ? 0 : v==='full' ? h.goal : Math.max(0, Math.min(h.goal*3, h.count + +v)); hNorm(h); hRecord();
     if (h.done && !was) { earn(2, h.name); addXP(40); addBond(15); setTimeout(buddyReact, 300) } if (!h.done && was) S.dros = Math.max(0, S.dros-2);
@@ -2200,9 +2249,9 @@ const A = {
   adTrack: v => { if (window.__ad && window.__ad.track !== v && Date.now()-(window.__wl||0) > 450) { const n = $('#ad-n').value; delete WHEELS['ad-w']; window.__adKeep = ['ad-track']; A.adSet('track|'+v); window.__adKeep = null } },
   adSave: () => { const n = $('#ad-n').value.trim(); if (!n) { $('#ad-n').classList.add('shake'); setTimeout(()=>$('#ad-n').classList.remove('shake'),500); return }
     const e = window.__ad, tEl = $('#ad-t'), time = tEl && tEl.value ? tEl.value : (e.time||''), g = e.track==='done' ? 1 : Math.max(e.track==='limit'?0:1, WHEELS['ad-w']!=null ? WHEELS['ad-w'] : e.goal), u = e.track==='times' ? 'times' : e.track==='min' ? 'min' : e.track==='limit' ? e.unit.replace(' max','')+' max' : e.track==='count' ? e.unit : '', kind = {done:'check',times:'check',min:'time',count:'count',limit:'limit'}[e.track];
-    if (e.mode==='daily') S.habits.push(hNorm({id:'h'+Date.now().toString(36), name:n, goal:g, unit:u, kind, count:0, type:e.type, t: time||undefined, group:e.type==='break'?'quit':'mine', meta:'', done:false, notes:{}}));
+    if (e.mode==='daily') S.habits.push(hNorm({id:'h'+Date.now().toString(36), name:n, goal:g, unit:u, kind, count:0, type:e.type, days:e.days||undefined, t: time||undefined, group:e.type==='break'?'quit':'mine', meta:'', done:false, notes:{}}));
     else S.plan.push({id:'p'+Date.now().toString(36), title:n, t: time || toT(Math.ceil((nowM()+30)/15)*15), dur:e.dur, tag:'TASK', daily:false, date:e.date, sub:'', done:false});
-    hRecord(); save(); closeSheet(); render(true); toast(e.mode==='daily' ? `${n.toLowerCase()} · every day` : `${n.toLowerCase()} · ${e.date===iso(0)?'today':'tomorrow'}${time?' at '+fmt(time).toLowerCase():''}`) },
+    hRecord(); save(); closeSheet(); render(true); toast(e.mode==='daily' ? `${n.toLowerCase()} · ${schedTxt(e.days)}` : `${n.toLowerCase()} · ${e.date===iso(0)?'today':'tomorrow'}${time?' at '+fmt(time).toLowerCase():''}`) },
   askRole: () => { OB.age = (S.prof||{}).age || OB.age || '25–34'; OB.roles = new Set((S.prof||{}).roles||[]); OB.goals = new Set(); openSheet(roleSheet()) },
   arTog: arg => { const [k,v] = arg.split('|'), set = OB[k]; if (set.has(v)) set.delete(v); else { if (k==='roles' && set.size>=3) return; set.add(v) } if (k==='roles') { const ok = new Set(goalsFor().map(g=>g[0])); [...OB.goals].forEach(g=>{ if (!ok.has(g)) OB.goals.delete(g) }) } $('#sheet .panel').innerHTML = '<div class="grab"></div>' + roleSheet() },
   arSave: () => { if (!OB.roles.size) { toast('pick at least one'); return } S.prof = {...(S.prof||{}), roles:[...OB.roles], role:[...OB.roles][0], goals:[...OB.goals]}; OB.wake = S.wakeAt||'07:00'; OB.sleep = S.sleepAt||'23:00';
@@ -2301,6 +2350,9 @@ const A = {
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${Object.keys(ACCENTS).map(a=>`<button class="swatch ${S.accent===a?'on':''}" style="background:${ACCENTS[a]}" data-act="accent" data-arg="${a}" aria-label="${a}"></button>`).join('')}</div></div>
     <div class="row"><button data-act="mode" data-arg="${S.mode==='dark'?'light':'dark'}" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">${S.mode==='dark'?'switch to light':'switch to dark'}</button>${I.chev}</div>
     <div class="row"><button data-act="nav" data-arg="widgets" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">widgets</button>${I.chev}</div>
+ <div class="row"><button data-act="remTog" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">reminders<span class="muted" style="display:block;font-size:12px;font-weight:600;margin-top:2px">nudges at each habit's time while maxxin is open</span></button><span class="tog ${S.remind?'on':''}" style="pointer-events:none"><i></i></span></div>
+ <div class="row"><button data-act="exportData" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">back up my data<span class="muted" style="display:block;font-size:12px;font-weight:600;margin-top:2px">save a file you can restore later</span></button><span class="muted">↓</span></div>
+ <div class="row"><label style="font-size:14px;font-weight:700;flex:1;cursor:pointer">restore from backup<span class="muted" style="display:block;font-size:12px;font-weight:600;margin-top:2px">replaces what's on this device</span><input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label><span class="muted">↑</span></div>
  <div class="row"><button data-act="sleepTog" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">sleep help<span class="muted" style="display:block;font-size:12px;font-weight:600;margin-top:2px">wind-down nudges at night</span></button><span class="tog ${S.sleepOn?'on':''}" style="pointer-events:none"><i></i></span></div>
  <div class="row"><button data-act="shareToggle" style="background:none;border:none;padding:0;font-size:14px;font-weight:700;flex:1;text-align:left;color:inherit">share wins with my circle</button><span class="tog ${S.shareWins?'on':''}" style="pointer-events:none"><i></i></span></div>
     ${(S.muted||[]).length?`<div class="row"><div style="flex:1;font-size:14px;font-weight:700">muted</div>${S.muted.map(w=>`<button class="pill" data-act="unmute" data-arg="${w}">${esc(nameOf(w))} ✕</button>`).join('')}</div>`:''}
@@ -2459,6 +2511,14 @@ function placeFinger(){ const f = document.querySelector('.gfinger'), t = docume
   f.style.left = (r.left - pr.left + r.width/2 - 17) + 'px'; f.style.top = (r.top - pr.top + r.height/2 - 17) + 'px'; f.classList.add('aim') }
 (function(){ const r0 = render; render = function(){ const o = r0.apply(this, arguments); requestAnimationFrame(placeFinger); setTimeout(placeFinger, 350); setTimeout(placeFinger, 950); return o } })();
 window.addEventListener('resize', placeFinger);
+
+function importData(inp){ const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !Array.isArray(d.habits)) throw 0; if (!confirm('replace everything on this device with this backup?')) return; localStorage.setItem('drops-v6', JSON.stringify(d)); location.reload() } catch(e) { toast('that file isn’t a maxxin backup') } }; r.readAsText(f) }
+function remindTick(){ if (!S.remind) return; const now = new Date(), hm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'), k = iso(0)+hm;
+  S.habits.filter(h=>h.t===hm && !h.done && due(h)).forEach(h=>{ if (S.remSent===k+h.id) return; S.remSent = k+h.id;
+    const msg = `${h.name.toLowerCase()} · it's time`; try { if ('Notification' in window && Notification.permission==='granted') new Notification('maxxin.', {body: msg, icon:'icon-192.png'}); else toast(msg) } catch(e) { toast(msg) } }) }
+setInterval(remindTick, 20000);
+(function(){ const r1 = render; render = function(){ const o = r1.apply(this, arguments); try { document.querySelectorAll('#app button:not([aria-label])').forEach(b=>{ if (!b.textContent.trim()) b.setAttribute('aria-label', (b.dataset.act||'button').replace(/([A-Z])/g,' $1').toLowerCase()) }) } catch(e){} return o } })();
 
 </script>
 </body>
