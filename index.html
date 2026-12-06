@@ -541,6 +541,9 @@ article .pkind{margin-right:30px}
 .wpill.on{background:var(--red);color:var(--onacc)}.wpill.on .li{color:var(--onacc)}.wpill:active{transform:scale(.95)}
 .gphone{height:360px!important;width:300px!important}
 .iscene.on .gfinger{animation:finger2 2.8s 1s both}
+.iscene.on .gfinger.aim{animation:fingerAim 2.8s 1s both}
+@keyframes fingerAim{0%{opacity:0;transform:translate(70px,80px)}35%{opacity:1;transform:none}45%{transform:scale(.8)}55%{transform:none}85%{opacity:1}100%{opacity:0;transform:none}}
+.obopt .obtick{opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}.obopt.on .obtick{opacity:1;transform:none}
 @keyframes finger2{0%{opacity:0;transform:translate(40px,60px)}35%{opacity:1;transform:translate(-160px,-6px)}45%{transform:translate(-160px,-6px) scale(.8)}55%{transform:translate(-160px,-6px) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-160px,-6px)}}
 .lrow{width:100%;font:inherit;color:inherit;text-align:left}
 .tplic{width:48px;height:48px;border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -1156,7 +1159,7 @@ function obPatterns(){ const out = [], old = ageN() >= 55, study = [...OB.roles]
   if (!out.length) out.push(['Drink water','build','💧',8,'glasses']); return out.slice(0,5) }
 function becomingFor(){ const i = [...OB.intents][0]; return ({build:'the best version of me, built daily',break:'someone nothing holds back',routine:'someone with a locked-in rhythm',organise:'someone who runs their day',sleep:'someone who wakes up fully charged',fit:'the strongest version of me',focus:'someone who finishes everything they start',calm:'someone calm, clear and unshakeable'})[i] || 'the best version of me' }
 function obSuggestBecoming(){ const l = [...OB.lacks][0]; return ({discipline:'someone who does what they said they would',focus:'someone who finishes what they start',sleep:'someone who wakes up rested',fitness:'someone strong and full of energy',consistency:'someone who shows up every day',calm:'someone calm under pressure',motivation:'someone who keeps going',time:'someone in control of their day',confidence:'someone who backs themselves',phone:'someone who owns their attention'})[l] || 'someone who keeps promises to themselves' }
-const obOpt = (act, arg, on, big, title, sub='') => `<button class="obopt ${on?'on':''}" data-act="${act}" data-arg="${esc(arg)}">${big?`<span class="obe">${big}</span>`:''}<span style="flex:1;min-width:0"><b>${title}</b>${sub?`<i>${sub}</i>`:''}</span>${on?`<span class="obtick">${I.tick}</span>`:''}</button>`;
+const obOpt = (act, arg, on, big, title, sub='') => `<button class="obopt ${on?'on':''}" data-act="${act}" data-arg="${esc(arg)}">${big?`<span class="obe">${big}</span>`:''}<span style="flex:1;min-width:0"><b>${title}</b>${sub?`<i>${sub}</i>`:''}</span><span class="obtick">${I.tick}</span></button>`;
 const OBDIR = ['b','r','t','l','b','r','t','l','b','r','t'];
 V.onboard = () => {
   const st = OBSTEPS[OB.step], n = OBSTEPS.length, dee = newComp('dee','Max',0,'brown');
@@ -1178,8 +1181,8 @@ V.onboard = () => {
           <div class="gwrap">${wSquare(DEMO_H(),'introTick')}<div class="gicons2"><i></i><i></i><i></i><i></i></div>${wRect(DEMO_H(),'introTick')}</div><span class="gfinger"></span></div></div>
       <div class="idots">${[0,1,2,3].map(i=>`<i class="${i===sc?'on':''}"></i>`).join('')}</div>
     </div>`; nextLbl = sc<3 ? 'next' : 'let’s start'; }
-  if (st==='intent') { b = buddy('happy', OB.cheer||'let’s find your edge.') + H('what are you maxxing', 'pick up to 3. we start right now.') + `<div class="obgrid two">${INTENTS.map(([k,ic,t,sub])=>obOpt('obTog','intents|'+k,OB.intents.has(k),LI(ic),t,sub)).join('')}</div>`; canNext = OB.intents.size>0; }
-  if (st==='lack') { b = buddy('focused', OB.cheer||'be honest. no one sees this.') + H('what do you lack most', 'pick up to 3.') + `<div class="obgrid two">${LACKS.map(([k])=>obOpt('obTog','lacks|'+k,OB.lacks.has(k),LI(LACK_IC[k]),k)).join('')}</div>`; canNext = OB.lacks.size>0; }
+  if (st==='intent') { b = buddy('happy', OB.cheer||'let’s find your edge.') + H('what are you maxxing', 'pick as many as you like. we start right now.') + `<div class="obgrid two">${INTENTS.map(([k,ic,t,sub])=>obOpt('obTog','intents|'+k,OB.intents.has(k),LI(ic),t,sub)).join('')}</div>`; canNext = OB.intents.size>0; }
+  if (st==='lack') { b = buddy('focused', OB.cheer||'be honest. no one sees this.') + H('what do you lack most', 'pick all that apply.') + `<div class="obgrid two">${LACKS.map(([k])=>obOpt('obTog','lacks|'+k,OB.lacks.has(k),LI(LACK_IC[k]),k)).join('')}</div>`; canNext = OB.lacks.size>0; }
   if (st==='first') { const ideas = firstIdeas(); if (!OB.first.size && !OB.firstTouched) ideas.slice(0,2).forEach(r=>OB.first.add(r[0]));
     b = buddy('excited', OB.cheer||'start small. stack wins.') + H('your first reps', 'pick 1 to 3. small reps, every day.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${ideas.map(([nm,t,e,g,u])=>obOpt('obFirst',nm,OB.first.has(nm),hIcon(nm),nm.toLowerCase(),(t==='break'?'quit · ':'')+(g>1?`${g} ${u} a day`:'once a day'))).join('')}</div>`; canNext = OB.first.size>0; nextLbl = 'create them'; }
   if (st==='times') { const sl = (id, v) => `<input type="range" class="rng" id="${id}" min="0" max="1425" step="15" value="${toM(v)}">`, on = obSleep();
@@ -2033,11 +2036,11 @@ const A = {
   blockPerson: who => { (S.blocked = S.blocked||[]).push(who); closeSheet(); if (route==='profile' && personId===who) go('feed'); else render(true); toast(`${nameOf(who).toLowerCase()} is blocked`) },
   obGok: () => { OB.gok = !OB.gok; render(true) },
   obSkip: () => { clearTimeout(introT); introT = null; OB.intro = 3; OB.step = 1; obGo(1) },
-  obFirst: n => { OB.firstTouched = true; if (OB.first.has(n)) OB.first.delete(n); else { if (OB.first.size>=3) { toast('3 is plenty. start there'); return } OB.first.add(n) } OB.cheer = pick(CHEERS); render(true); obBounce() },
+  obFirst: n => { OB.firstTouched = true; if (OB.first.has(n)) OB.first.delete(n); else { OB.first.add(n) } OB.cheer = pick(CHEERS); render(true); obBounce() },
   obPrev: () => { if (OB.step>0) { OB.step--; OB.cheer = ''; obGo(-1) } },
   obSet: arg => { const i = arg.indexOf('|'), k = arg.slice(0,i), v = arg.slice(i+1); OB[k] = v; if (k==='role') OB.goals = new Set(); if (k==='age') { [...OB.roles].forEach(r=>{ if (!roleOk(r, v)) OB.roles.delete(r) }); OB.role = [...OB.roles][0]||'' } OB.cheer = pick(CHEERS); render(true); obBounce();
     if (['quote','emoji'].includes(k)) setTimeout(()=>{ if (OBSTEPS[OB.step]===({age:'age',role:'role',quote:'quote',emoji:'emoji'})[k]) A.obNext() }, 650) },
-  obTog: arg => { const i = arg.indexOf('|'), k = arg.slice(0,i), v = arg.slice(i+1), set = OB[k]; if (set.has(v)) set.delete(v); else { if ((k==='lacks'||k==='roles'||k==='intents') && set.size>=3) { toast('3 is plenty. start there'); return } set.add(v); if (k==='roles') OB.role = [...set][0] } if (k==='roles') { OB.role = [...set][0]||''; const ok = new Set(goalsFor().map(g=>g[0])); [...OB.goals].forEach(g=>{ if (!ok.has(g)) OB.goals.delete(g) }) } OB.cheer = pick(CHEERS); render(true); obBounce() },
+  obTog: arg => { const i = arg.indexOf('|'), k = arg.slice(0,i), v = arg.slice(i+1), set = OB[k]; if (set.has(v)) set.delete(v); else {  set.add(v); if (k==='roles') OB.role = [...set][0] } if (k==='roles') { OB.role = [...set][0]||''; const ok = new Set(goalsFor().map(g=>g[0])); [...OB.goals].forEach(g=>{ if (!ok.has(g)) OB.goals.delete(g) }) } OB.cheer = pick(CHEERS); render(true); obBounce() },
   obPat: n => { OB.pats.has(n) ? OB.pats.delete(n) : OB.pats.add(n); render(true) },
   obFresh: () => { OB.fresh = !OB.fresh; render(true) },
   obDone: () => { const nm = OB.name.trim();
@@ -2386,6 +2389,12 @@ requestAnimationFrame(buddyLoop);
 requestAnimationFrame(physLoop);
 if (S.comp && S.checkin.last !== dayKey(0)) setTimeout(checkinSheet, 900);
 if (S.comp && !S.remindShown) setTimeout(()=>{ S.remindShown = true; save(); banner('Biology ch. 5 · 2:00 PM', 'Study block in 10 min. Want me to set up focus mode?', [['START FOCUS','focus','p4'],['LATER','remSnooze']]) }, 14000);
+
+function placeFinger(){ const f = document.querySelector('.gfinger'), t = document.querySelector('.gwrap .wcell'); if (!f || !t || !f.offsetParent) return;
+  const pr = f.offsetParent.getBoundingClientRect(), r = t.getBoundingClientRect();
+  f.style.left = (r.left - pr.left + r.width/2 - 17) + 'px'; f.style.top = (r.top - pr.top + r.height/2 - 17) + 'px'; f.classList.add('aim') }
+(function(){ const r0 = render; render = function(){ const o = r0.apply(this, arguments); requestAnimationFrame(placeFinger); setTimeout(placeFinger, 350); setTimeout(placeFinger, 950); return o } })();
+window.addEventListener('resize', placeFinger);
 
 </script>
 </body>
