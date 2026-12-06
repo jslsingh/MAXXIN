@@ -273,6 +273,11 @@ body:not(.dm) #app{--top:#fff;--g1:11%;--g2:6%;--g3:14%}
 .firebtns{display:flex;margin-top:12px}.firebtns button{flex:1;background:none;border:none;font:800 13px var(--font);color:var(--ink);padding:8px 0}.firebtns button.on{color:var(--muted)}.firebtns button.acc{color:var(--red)}
 .wcal .wday.frz{background:#123044;color:#7FC8FF}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.obbud.still .cwrap,.obbud.still .obstr{animation:none!important;opacity:1!important}
+.obbud.still.obd-t .cwrap{animation:budswing 2.6s ease-in-out infinite!important;transform-origin:50% -40px}
+.obbud.still .obstr{animation:budswing 2.6s ease-in-out infinite!important;transform-origin:50% 0}
+@keyframes budswing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.obbud.still .obsay{animation:obsay .35s both cubic-bezier(.2,1.4,.4,1)}
 .tfield{position:relative;display:inline-block}.tfield input{width:150px;height:36px}
 .tfield.off input{opacity:.45;border-style:dashed}
 .tfield em{position:absolute;inset:1px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.3px;color:var(--muted);background:var(--card);border-radius:inherit;pointer-events:none}
@@ -1201,7 +1206,8 @@ const obOpt = (act, arg, on, big, title, sub='') => `<button class="obopt ${on?'
 const OBDIR = ['b','r','t','l','b','r','t','l','b','r','t'];
 V.onboard = () => {
   const st = OBSTEPS[OB.step], n = OBSTEPS.length, dee = newComp('dee','Max',0,'brown');
-  const buddy = (expr, line) => `<div class="obbud obd-${OBDIR[OB.step]}">${OBDIR[OB.step]==='t'?'<i class="obstr"></i>':''}<div class="cwrap ${OB.cheer?'hop':'idle'}" style="position:relative;height:110px;width:76px;left:0">${charSVG(dee,{live:true,expr})}</div>${line?`<div class="obsay">${line}</div>`:''}</div>`;
+  const still = window.__obBudStep === OB.step; window.__obBudStep = OB.step;
+  const buddy = (expr, line) => `<div class="obbud obd-${OBDIR[OB.step]} ${still?'still':''}">${OBDIR[OB.step]==='t'?'<i class="obstr"></i>':''}<div class="cwrap ${still?'idle':OB.cheer?'hop':'idle'}" style="position:relative;height:110px;width:76px;left:0">${charSVG(dee,{live:true,expr})}</div>${line?`<div class="obsay">${line}</div>`:''}</div>`;
   const H = (q, sub) => `<div class="obq">${q}<span class="dot">.</span></div>${sub?`<div class="muted" style="font-size:14px;margin-top:6px;line-height:1.4">${sub}</div>`:''}`;
   let b = '', canNext = true, nextLbl = 'next';
   if (st==='intro') { const sc = OB.intro; 
@@ -1222,7 +1228,7 @@ V.onboard = () => {
   if (st==='intent') { b = buddy('happy', OB.cheer||'let’s find your edge.') + H('what are you maxxing', 'pick as many as you like. we start right now.') + `<div class="obgrid two">${INTENTS.map(([k,ic,t,sub])=>obOpt('obTog','intents|'+k,OB.intents.has(k),LI(ic),t,sub)).join('')}</div>`; canNext = OB.intents.size>0; }
   if (st==='lack') { b = buddy('focused', OB.cheer||'be honest. no one sees this.') + H('what do you lack most', 'pick all that apply.') + `<div class="obgrid two">${LACKS.map(([k])=>obOpt('obTog','lacks|'+k,OB.lacks.has(k),LI(LACK_IC[k]),k)).join('')}</div>`; canNext = OB.lacks.size>0; }
   if (st==='first') { const ideas = firstIdeas(); if (!OB.first.size && !OB.firstTouched) ideas.slice(0,2).forEach(r=>OB.first.add(r[0]));
-    b = buddy('excited', OB.cheer||'start small. stack wins.') + H('your first reps', 'pick 1 to 3. small reps, every day.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${ideas.map(([nm,t,e,g,u])=>obOpt('obFirst',nm,OB.first.has(nm),hIcon(nm),nm.toLowerCase(),(t==='break'?'quit · ':'')+(g>1?`${g} ${u} a day`:'once a day'))).join('')}</div>`; canNext = OB.first.size>0; nextLbl = 'create them'; }
+    b = buddy('excited', OB.cheer||'start small. stack wins.') + H('your first reps', 'pick as many as you like. small reps, every day.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${ideas.map(([nm,t,e,g,u])=>obOpt('obFirst',nm,OB.first.has(nm),hIcon(nm),nm.toLowerCase(),(t==='break'?'quit · ':'')+(g>1?`${g} ${u} a day`:'once a day'))).join('')}</div>`; canNext = OB.first.size>0; nextLbl = 'create them'; }
   if (st==='times') { const sl = (id, v) => `<input type="range" class="rng" id="${id}" min="0" max="1425" step="15" value="${toM(v)}">`, on = obSleep();
     b = buddy('sleepy', OB.cheer||(on?'locked in. i’m with you. now, your sleep.':'no stress. your call.')) + H('want help with sleep', 'wake and bed times, plus a gentle wind-down at night. skip it and i’ll stay quiet about sleep.') + `<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${obOpt('obSet','sleepOn|1',on,'','yes, help me sleep better','set my wake and bed times')}${obOpt('obSet','sleepOn|0',!on,'','not now','leave sleep out. change it anytime in settings')}</div>` + (on ? `<div class="card" style="margin-top:16px"><div class="lbl"><span>i want to wake up at</span><span id="obwv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.wake).toLowerCase()}</span></div>${sl('obwake',OB.wake)}<div class="lbl" style="margin-top:18px"><span>i want to be asleep by</span><span id="obsv" style="font-size:20px;color:var(--ink);font-weight:900">${fmt(OB.sleep).toLowerCase()}</span></div>${sl('obsleep',OB.sleep)}<div class="muted" id="obhrs" style="font-size:13px;margin-top:12px">${sleepLine()}</div></div>` : ''); }
   if (st==='age') { nextLbl = 'start day 1'; b = buddy('happy', OB.cheer||'last one. then we start.') + H('how old are you') + `<div class="obgrid two">${AGES.map(a=>obOpt('obSet','age|'+a,OB.age===a,'',a)).join('')}</div>
@@ -1263,7 +1269,17 @@ function meView(){ const c = me(), act30 = Array.from({length:30},(_,i)=>iso(-i)
       ${(S.user.links||[]).length&&!isTeen()?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center">${S.user.links.map(l=>linkA(l.url, `<span class="lci">↗</span>${esc(l.label)}`, 'blink')).join('')}</div>`:''}
       <div style="display:flex;gap:8px;margin-top:14px;justify-content:center"><button class="btn sm" data-act="nav" data-arg="style">style ${esc(c.name.toLowerCase())}</button><button class="btn ghost sm" data-act="${S.setup?'setupName':'editProfile'}">edit profile</button></div></div>
     <div class="pstats" style="grid-template-columns:repeat(3,1fr)">${[[S.streak||0,'day streak'],[act30,'of 30 days'],[S.habits.length,'habits']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    ${meFeed()}
   </div>` }
+let meTab = 'posts';
+function meFeed(){ const mine = (S.posts||[]).filter(p=>p.who==='me' || p.redrop), ch = chalList(), cur = ch.filter(c=>!c.done && !chalProg(c).over), past = ch.filter(c=>c.done || chalProg(c).over), duels = (S.vs||[]);
+  const tabs = [['posts',`posts · ${mine.length}`],['challenges',`challenges · ${ch.length}`]];
+  let body;
+  if (meTab==='posts') body = mine.length ? mine.map(post).join('') : `<div class="empty">nothing posted yet.<br>wins you share and posts you re-drop show up here.</div>`;
+  else body = (cur.length?`<div class="lbl" style="margin-top:6px"><span>current</span><span>${cur.length}</span></div>`+chalCardsOf(cur):'') + (past.length?`<div class="lbl" style="margin-top:14px"><span>past</span><span>${past.length}</span></div>`+chalCardsOf(past):'')
+    + (duels.length?`<div class="lbl" style="margin-top:14px"><span>week challenges</span><span>${duels.length}</span></div>`+duels.map(v=>`<div class="card" style="margin-top:8px;font-size:14px"><b>${esc(String(v.title||v.t||'week challenge').toLowerCase())}</b>${v.who&&PEOPLE[v.who]?`<span class="muted"> · with ${esc(PEOPLE[v.who].name.toLowerCase())}</span>`:''}</div>`).join(''):'')
+    || `<div class="empty">no challenges yet.<br><button class="btn sm" data-act="lib" style="margin-top:10px">browse challenges</button></div>`;
+  return `<div class="seg2" style="margin-top:4px">${tabs.map(([k,l])=>`<button class="${meTab===k?'on':''}" data-act="meTab" data-arg="${k}">${l}</button>`).join('')}</div><div style="display:flex;flex-direction:column;gap:12px">${body}</div>` }
 function oldProfile(){
   const id = personId, isMe = id==='me', P = isMe ? null : PEOPLE[id], c = compOf(id);
   const posts = S.posts.filter(p => isMe ? (p.who==='me' || p.redrop) : (p.who===id && !p.redrop));
@@ -1502,6 +1518,7 @@ function fireCard(ids){ const id = (ids||[]).find(x=>PEOPLE[x]); if (!id) return
   return `<div class="card fire"><div style="display:flex;align-items:center;gap:12px">${cav(id,44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${esc(P.name.toLowerCase())} is on fire</b><div class="muted" style="font-size:12px">${esc(d.name.toLowerCase())} · ${day} days</div></div><span class="wdot"></span></div>
     <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:12px"><span>day ${day}</span><span>goal ${goal}</span></div><div class="wslide dk"><i style="width:${Math.round(day/goal*100)}%"></i><em style="left:${Math.round(day/goal*100)}%"></em></div>
     <div class="firebtns"><button data-act="fireAct" data-arg="${id}|cheer" class="${st==='cheer'?'on':''}">${st==='cheer'?'cheered':'cheer'}</button><button data-act="fireAct" data-arg="${id}|nudge" class="${st==='nudge'?'on':''}">${st==='nudge'?'nudged':'nudge'}</button><button data-act="chalOpen" data-arg="${d.k}" class="acc">join</button></div></div>` }
+function chalCardsOf(L){ const keep = S.chal; try { S.chal = L; return chalCards(true) } finally { S.chal = keep } }
 function chalLibBody(){ const act = new Set(chalList().filter(c=>!c.done).map(c=>c.k));
   return `<div class="muted" style="font-size:12px;margin:2px 0 6px">pick one and commit. we add the habit and track every day.</div>` + CHALS.map(d=>`<button class="lrow" data-act="chalOpen" data-arg="${d.k}"><span class="hemo">${hIcon(d.h.name)}</span><span style="flex:1"><b>${esc(d.name.toLowerCase())}</b><i>${esc(d.blurb)}</i></span><span class="ladd ${act.has(d.k)?'on':''}">${act.has(d.k)?I.tick:I.plus}</span></button>`).join('') }
 function chalSheet(k){ const d = chalDef(k), c = chalList().find(x=>x.k===k), g = c ? chalProg(c) : null;
@@ -2203,6 +2220,7 @@ const A = {
   remTog: () => { S.remind = !S.remind; save(); if (S.remind && 'Notification' in window && Notification.permission==='default') { try { Notification.requestPermission() } catch(e){} } closeSheet(); toast(S.remind ? 'reminders on' : 'reminders off') },
   exportData: () => { const b = new Blob([JSON.stringify(S,null,1)], {type:'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'maxxin-backup-'+iso(0)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() }, 500); toast('backup saved') },
   fireAct: arg => { const [id, k] = arg.split('|'); S.nudged = S.nudged || {}; S.nudged[id+iso(0)] = k; save(); render(true); toast(k==='cheer' ? `you cheered ${PEOPLE[id].name.toLowerCase()} on` : `nudge sent to ${PEOPLE[id].name.toLowerCase()}`) },
+  meTab: k => { meTab = k; render(true) },
   hStep: arg => { const [id, v] = arg.split('|'), h = S.habits.find(x=>x.id===id); if (!h) return; const was = h.done;
     h.count = v==='reset' ? 0 : v==='full' ? h.goal : Math.max(0, Math.min(h.goal*3, h.count + +v)); hNorm(h); hRecord();
     if (h.done && !was) { earn(2, h.name); addXP(40); addBond(15); setTimeout(buddyReact, 300) } if (!h.done && was) S.dros = Math.max(0, S.dros-2);
